@@ -4,6 +4,7 @@ import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypt
 import { db, getMeta } from './db.mjs';
 import { computeBudget } from './engine.mjs';
 import { fetchWeather, REGION_COORDS } from './weather.mjs';
+import { analyzeImage, visionConfigured } from './vision.mjs';
 
 const PORT = Number(process.env.PORT || 8787);
 const now = () => new Date().toISOString();
@@ -125,20 +126,23 @@ const routes = {
     const img = typeof b.imageBase64 === 'string' ? b.imageBase64.replace(/^data:[^,]+,/, '') : '';
     const bytes = img ? Buffer.from(img, 'base64') : null;
     const clear = bytes && bytes.length >= 20000;
-    const status = !bytes ? 'no_image' : !clear ? 'image_too_small_or_unclear' : 'vision_not_connected';
-    const next = status === 'vision_not_connected'
-      ? 'الصورة محفوظة كتقرير؛ التحليل البصري غير مربوط بالخادم بعد فلا تصنيف ولا ثقة مخترعة. صوّر ورقة قريبة بإضاءة نهارية واذكر الأعراض، وراجع مهندساً عند الانتشار السريع.'
+    let v = null;
+    if (clear) { try { v = await analyzeImage({ imageBase64: img, crop: b.crop, region: b.region, track: b.track, plantAge: b.plantAge }); }
+      catch (e) { v = { status: 'vision_error', category: 'unknown', confidence: null,
+        visibleSigns: `تعذر التحليل البصري: ${e.message}`, nextSteps: 'أعد المحاولة لاحقاً وراجع مهندساً عند الانتشار السريع.' }; } }
+    const status = !bytes ? 'no_image' : !clear ? 'image_too_small_or_unclear' : v.status;
+    const next = v ? v.nextSteps
       : 'أعد التصوير: ورقة أو ثمرة واحدة تملأ الإطار، إضاءة نهارية، بلا اهتزاز — لا جزم من صورة غير واضحة.';
     const r = db.prepare(`INSERT INTO diagnoses(user_id,crop_id,region_key,track,plant_age,image_sha256,
       image_bytes,status,category,confidence,visible_signs,next_steps,note,created_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(u?.id || null, b.crop || null, b.region || null,
       b.track || null, b.plantAge || null,
       bytes ? createHash('sha256').update(bytes).digest('hex') : null,
-      bytes ? bytes.length : 0, status, 'unknown', null,
-      'لا علامات مقروءة آلياً بعد', next,
+      bytes ? bytes.length : 0, status, v?.category || 'unknown', v?.confidence ?? null,
+      v?.visibleSigns || 'لا علامات مقروءة آلياً بعد', next,
       'لا تُسمّى أي مادة مكافحة دون تسجيل أردني موثق وفترة أمان', now());
-    send(res, 201, { id: Number(r.lastInsertRowid), status, category: 'unknown', confidence: null,
-      visibleSigns: 'لا علامات مقروءة آلياً بعد', nextSteps: next,
+    send(res, 201, { id: Number(r.lastInsertRowid), status, category: v?.category || 'unknown', confidence: v?.confidence ?? null,
+      visibleSigns: v?.visibleSigns || 'لا علامات مقروءة آلياً بعد', nextSteps: next, visionConnected: visionConfigured(),
       pesticide: 'لا مادة مسماة — بوابة التسجيل الموثق' }); },
   'GET /diagnoses': (req, res) => { const u = authUser(req);
     if (!u) return send(res, 401, { error: 'غير مسجل الدخول' });

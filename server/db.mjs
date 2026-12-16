@@ -106,6 +106,10 @@ function seedAll() {
     const ins = db.prepare('INSERT INTO market_items(bulletin_id,item,min_piasters,common_piasters,max_piasters,prev_min,prev_max) VALUES (?,?,?,?,?,?,?)');
     for (const i of m.items) ins.run(Number(b.lastInsertRowid), i.item, i.min, i.common, i.max, i.prevMin, i.prevMax);
   }
+  if (!count('nutrient_needs')) {
+    const ins = db.prepare('INSERT INTO nutrient_needs(crop_id,nutrient,min_value,max_value,unit,basis,reference,review_status) VALUES (?,?,?,?,?,?,?,?)');
+    for (const n of seed('needs.json')) ins.run(n.cropId, n.nutrient, n.min, n.max, n.unit, n.basis, n.reference, n.reviewStatus);
+  }
   const meta = seed('meta.json');
   if (!count('organic_fertilizers')) {
     const ins = db.prepare('INSERT INTO organic_fertilizers(type_key,name_ar,has_composition) VALUES (?,?,?)');

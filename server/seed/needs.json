@@ -1,0 +1,152 @@
+[
+ {
+  "cropId": "olive",
+  "nutrient": "n",
+  "min": 8,
+  "max": 14,
+  "unit": "كغ/دونم/موسم",
+  "basis": "شجرة بالغة مثمرة بمسافات الغرس الشائعة، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Haifa Group Olive guide: بعلي مثمر حتى 10 طن/هكتار N=10 كغ/دونم داخل النطاق؛ ICL/مجلس الزيتون الإسرائيلي مروي 15–20. لا جدول رسمي أردني وُجد. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "olive",
+  "nutrient": "p",
+  "min": 3,
+  "max": 6,
+  "unit": "كغ/دونم/موسم",
+  "basis": "شجرة بالغة مثمرة، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Haifa: P2O5 3–4 كغ/دونم داخل النطاق؛ ICL 5–10 عند نقص مثبت بالتحليل فقط. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "olive",
+  "nutrient": "k",
+  "min": 10,
+  "max": 18,
+  "unit": "كغ/دونم/موسم",
+  "basis": "شجرة بالغة مثمرة، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Haifa: K2O=20 كغ/دونم أعلى قليلاً من النطاق؛ ICL مروي 20–30. الفرق معروض. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "tomato",
+  "nutrient": "n",
+  "min": 25,
+  "max": 35,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "UF/IFAS SL355 (2023): N=22.4 كغ/دونم دون النطاق؛ Oklahoma State: 11.2. لا جدول أردني رسمي وُجد. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "tomato",
+  "nutrient": "p",
+  "min": 10,
+  "max": 15,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "UF/IFAS SL355: P2O5=16.8 فوق النطاق؛ Oklahoma بحسب تحليل التربة إلى صفر. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "tomato",
+  "nutrient": "k",
+  "min": 30,
+  "max": 45,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "UF/IFAS SL355: K2O=25.2 دون النطاق؛ Oklahoma بحسب التحليل إلى صفر. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "cucumber",
+  "nutrient": "n",
+  "min": 20,
+  "max": 30,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Oklahoma State (2017): N=16.8 دون النطاق؛ Maryland (2009): 11.2–14.0. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "cucumber",
+  "nutrient": "p",
+  "min": 8,
+  "max": 12,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Oklahoma: P2O5 بحسب مؤشر التربة 11.2/9.0/5.0/0؛ Maryland 16.8/11.2/5.6. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "cucumber",
+  "nutrient": "k",
+  "min": 25,
+  "max": 40,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Oklahoma: K2O بحسب المؤشر حتى 13.4، أدنى بكثير من النطاق؛ Maryland حتى 22.4. الفرق معروض. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "potato",
+  "nutrient": "n",
+  "min": 18,
+  "max": 25,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Utah State Extension: N كلي 16.8–22.4 يتداخل مع النطاق؛ Oklahoma 22.4. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "potato",
+  "nutrient": "p",
+  "min": 10,
+  "max": 16,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Utah State: P2O5 بحسب تحليل التربة تنازلياً إلى صفر عند غنى التربة. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "potato",
+  "nutrient": "k",
+  "min": 25,
+  "max": 35,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Oklahoma (2017): K2O عند فقر التربة 33.6 يوافق النطاق؛ Utah بحسب التحليل وأدنى عموماً. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "onion",
+  "nutrient": "n",
+  "min": 14,
+  "max": 20,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Oklahoma (2017): N=16.8 داخل النطاق؛ Maryland (2009): 8.4–11.2 دونه. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "onion",
+  "nutrient": "p",
+  "min": 8,
+  "max": 12,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Oklahoma: P2O5 بحسب المؤشر 16.8/14.0/11.2/6.2/0؛ Maryland 22.4/11.2/5.6. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ },
+ {
+  "cropId": "onion",
+  "nutrient": "k",
+  "min": 14,
+  "max": 22,
+  "unit": "كغ/دونم/موسم",
+  "basis": "محصول موسمي كامل، إنتاج طبيعي، تربة متوسطة",
+  "reference": "Oklahoma: K2O بحسب المؤشر حتى 16.8 يتداخل عند فقر التربة؛ Maryland حتى 22.4. | مصدّر 2026-12-16 من محرك تطبيق مستدام الحالي (computerecommendation budget-2.1.0) — نطاق نظري مشروط، غير معتمد",
+  "reviewStatus": "documented_unapproved"
+ }
+]

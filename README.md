@@ -58,3 +58,9 @@ npm run export:web # نسخة ويب للمعاينة في dist/
 - طقس: `GET /weather?region=mafraq` حي مع ET0 وتنبيهات؛ إعدادات `GET/POST /notification-settings` وتوليد `POST /notifications/refresh`.
 - بستاني/مجتمع/إعلانات/اسأل مهندس/مكتبة: مسارات CRUD على الخادم بعد تسجيل الدخول للنشر.
 - اختبارات: `npm run test:server` (26 فحصاً) و`test:core` و`typecheck`.
+
+## المرحلة 3 (2026-12-16)
+- بناء المتاجر: `eas.json` (development/preview/production) — يحتاج حساب EAS/مطور باسم المالك عند التنفيذ.
+- ملفات النشر في `store/`: وصف ثلاث لغات، خصوصية وشروط، لقطات مطلوبة، إفصاح بيانات.
+- احتياجات غذائية: 15 قيمة موثقة المرجع غير معتمدة في `server/seed/needs.json`؛ الباقي فارغ موسوم.
+- رؤية التشخيص: اضبط `VISION_API_URL` و`VISION_API_KEY` عند الاستضافة لتفعيلها؛ دونها «غير مربوط».

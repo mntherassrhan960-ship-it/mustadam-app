@@ -32,7 +32,7 @@ try {
   const prog = await (await fetch(B + '/programs?crop=olive&region=mafraq')).json();
   check('زيتون المفرق: 4 قيد المراجعة، صفر معتمد', prog.approvals.length === 4 &&
     prog.approvals.every(a => a.label === 'إرشادي غير معتمد'));
-  check('نقص البيانات موسوم لا مخترع', prog.missingData.length > 0);
+  check('احتياجات الزيتون 3 موثقة المرجع غير معتمدة', prog.nutrientNeeds.length === 3 && prog.nutrientNeeds.every(n => n.review_status === 'documented_unapproved' && n.reference));
   const gate = await (await fetch(B + '/pest-control?crop=olive&pest=peacock-spot')).json();
   check('بوابة المكافحة محجوبة بلا تسجيلات', gate.recommendations.length === 0 && gate.blocked.length > 0);
   const regions = await (await fetch(B + '/regions')).json();
