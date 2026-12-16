@@ -55,6 +55,30 @@ CREATE TABLE IF NOT EXISTS market_items(id INTEGER PRIMARY KEY AUTOINCREMENT,
 CREATE TABLE IF NOT EXISTS notifications(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id),
   kind TEXT, title TEXT, body TEXT, created_at TEXT NOT NULL, read_at TEXT);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value_json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS farm_profiles(user_id INTEGER PRIMARY KEY REFERENCES users(id), profile_json TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS recommendations(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id),
+  crop_id TEXT, region_key TEXT, track TEXT, environment TEXT, engine_version TEXT, inputs_json TEXT NOT NULL,
+  result_json TEXT NOT NULL, label TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS diagnoses(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id),
+  crop_id TEXT, region_key TEXT, track TEXT, plant_age TEXT, image_sha256 TEXT, image_bytes INTEGER,
+  status TEXT NOT NULL, category TEXT, confidence REAL, visible_signs TEXT, next_steps TEXT, note TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS orchards(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id),
+  name TEXT NOT NULL, crop_id TEXT, region_key TEXT, area_dunum REAL, variety TEXT, planting_date TEXT,
+  soil TEXT, irrigation_system TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS orchard_records(id INTEGER PRIMARY KEY AUTOINCREMENT, orchard_id INTEGER NOT NULL REFERENCES orchards(id),
+  kind TEXT, details TEXT, done_at TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS notification_settings(user_id INTEGER PRIMARY KEY REFERENCES users(id),
+  region_key TEXT NOT NULL DEFAULT 'amman', frost INTEGER NOT NULL DEFAULT 1, heat INTEGER NOT NULL DEFAULT 1,
+  wind INTEGER NOT NULL DEFAULT 1, market_items_json TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS weather_cache(region_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, fetched_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS community_posts(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id),
+  kind TEXT NOT NULL DEFAULT 'experience', title TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ads(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id),
+  kind TEXT NOT NULL DEFAULT 'product', title TEXT NOT NULL, body TEXT NOT NULL, price_jd REAL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ask_engineer(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id),
+  question TEXT NOT NULL, crop_id TEXT, region_key TEXT, status TEXT NOT NULL DEFAULT 'open',
+  answer TEXT, answered_by TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS library_items(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, source TEXT);
 `);
 
 const seed = (f) => JSON.parse(readFileSync(join(here, 'seed', f), 'utf8'));

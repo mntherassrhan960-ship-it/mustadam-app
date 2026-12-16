@@ -51,3 +51,10 @@ npm run export:web # نسخة ويب للمعاينة في dist/
 ## الخطوة التالية
 رفع المرحلة 1 إلى GitHub (من الجلسة الرئيسية)، ثم المرحلة 2: محرك البرامج
 والتشخيص والطقس، وبعد التجهيز شراء النطاق وحسابات المطور والنشر كما في الخطة.
+
+## المرحلة 2 (2026-12-16)
+- محرك ميزانية: `POST /programs/recommendation` (سريع/متقدم، «لا أعرف»)، توصيات محفوظة `GET /programs/recommendations`، ملف مزرعة `GET/POST /farm-profile`.
+- تشخيص: `POST/GET /diagnoses` — الرؤية غير مربوطة بعد، تُوسم صراحة.
+- طقس: `GET /weather?region=mafraq` حي مع ET0 وتنبيهات؛ إعدادات `GET/POST /notification-settings` وتوليد `POST /notifications/refresh`.
+- بستاني/مجتمع/إعلانات/اسأل مهندس/مكتبة: مسارات CRUD على الخادم بعد تسجيل الدخول للنشر.
+- اختبارات: `npm run test:server` (26 فحصاً) و`test:core` و`typecheck`.
