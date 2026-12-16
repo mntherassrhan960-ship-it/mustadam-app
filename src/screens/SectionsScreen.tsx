@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BellRing, House, MessageCircleQuestion, Waves } from 'lucide-react-native';
+import { cropImage } from '../cropImages';
 import { Badge, Card, Chips, Empty, Field, IconBadge, Loading, Screen, Stat } from './common';
 import { api } from '../services/api';
-import { colors, radius, space } from '../theme/colors';
+import { colors, font, radius, space } from '../theme/colors';
 
 // أقسام «المزيد» — مربوطة بالخادم أو لقطة موسومة؛ ما لا يعمل يُوسم لا يُزيَّن.
 export const SECTIONS = [
@@ -55,6 +58,11 @@ export default function SectionScreen({ id, back }: { id: string; back: () => vo
         <View style={{ width: 74 }} />
       </View>
     }>
+      <View style={s.banner}>
+        <Image source={cropImage(({pest:'olive',market:'tomato',orchard:'citrus',irrigation:'cucumber',library:'grapes',weather:'pepper'} as any)[id] || 'olive')} style={s.bannerImg} resizeMode="cover" />
+        <LinearGradient colors={['transparent','rgba(15,51,23,0.78)']} style={s.bannerShade} />
+        <Text style={s.bannerTitle}>{title}</Text>
+      </View>
       {needsData && !data && <Loading />}
       {id === 'pest' && data && (
         <Card tone="danger" title="بوابة التسجيل الموثق">
@@ -113,7 +121,7 @@ export default function SectionScreen({ id, back }: { id: string; back: () => vo
       )}
       {id === 'orchard' && (
         <Card>
-          <View style={s.cardHead}><IconBadge glyph="⌂" />
+          <View style={s.cardHead}><IconBadge icon={House} />
             <Text style={s.cardHeadTitle}>بستانك وسجلاته</Text></View>
           <Text style={s.body}>سجّل بستانك: محصول، منطقة، مساحة بالدونم، صنف، تاريخ زراعة، تربة، نظام ري — وسجلات تقليم وتسميد ورش وحصاد لكل موسم.</Text>
           <Badge label="الحفظ على الخادم بعد تسجيل الدخول" tone="warn" />
@@ -121,7 +129,7 @@ export default function SectionScreen({ id, back }: { id: string; back: () => vo
       )}
       {id === 'irrigation' && (
         <Card>
-          <View style={s.cardHead}><IconBadge glyph="≋" bg={colors.sky} />
+          <View style={s.cardHead}><IconBadge icon={Waves} bg={colors.sky} />
             <Text style={s.cardHeadTitle}>تنقيط ورشاشات وري سطحي</Text></View>
           <Text style={s.body}>المكونات: مضخة، فلاتر، خطوط رئيسية وفرعية، نقاطات. التصميم بقطاعات متوازنة،
             وتصرف القطاع Q = عدد النقاطات × تصرف النقاطة. جرّب الحساب في الحاسبات.</Text>
@@ -155,7 +163,7 @@ export default function SectionScreen({ id, back }: { id: string; back: () => vo
       )}
       {id === 'ask' && (
         <Card>
-          <View style={s.cardHead}><IconBadge glyph="؟" bg="#f7ecd2" />
+          <View style={s.cardHead}><IconBadge icon={MessageCircleQuestion} bg="#f7ecd2" />
             <Text style={s.cardHeadTitle}>سؤالك للمهندس المالك</Text></View>
           <Text style={s.body}>اكتب سؤالك مع المحصول والمنطقة بعد تسجيل الدخول، ويجيب المهندس بنفسه.
             لا إجابة آلية مخترعة، ولا جرعة مبيد إلا من ملصق مسجل.</Text>
@@ -173,7 +181,7 @@ export default function SectionScreen({ id, back }: { id: string; back: () => vo
         : <Empty title="المكتبة فارغة موسومة" body={data.note || 'حتى محتوى موثق المصدر.'} />)}
       {id === 'notifications' && (
         <Card>
-          <View style={s.cardHead}><IconBadge glyph="◔" bg={colors.warnBg} />
+          <View style={s.cardHead}><IconBadge icon={BellRing} bg={colors.warnBg} />
             <Text style={s.cardHeadTitle}>تنبيهات تهمّك</Text></View>
           <Text style={s.body}>صقيع وحر ورياح لمنطقتك، وتغيّر أسعار أصناف السوق التي تختارها،
             بتشغيل/إيقاف لكل نوع من إعدادات الخادم بعد تسجيل الدخول.</Text>
@@ -184,20 +192,24 @@ export default function SectionScreen({ id, back }: { id: string; back: () => vo
   );
 }
 const s = StyleSheet.create({
+  banner: { height: 150, borderRadius: radius.lg + 4, overflow: 'hidden', backgroundColor: colors.greenDeep },
+  bannerImg: { width: '100%', height: '100%' },
+  bannerShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 100 },
+  bannerTitle: { position: 'absolute', right: 18, bottom: 14, fontSize: 26, color: '#fff', fontFamily: font.bold },
   topBar: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
   backBtn: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1,
     borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 14, width: 74, alignItems: 'center' },
-  backText: { color: colors.greenDark, fontWeight: '800', fontSize: 14 },
-  topTitle: { fontSize: 22, fontWeight: '800', color: colors.greenDark },
+  backText: { color: colors.greenDark, fontWeight: '800', fontSize: 14, fontFamily: font.semibold },
+  topTitle: { fontSize: 22, fontFamily: font.semibold, fontWeight: '800', color: colors.greenDark },
   cardHead: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
-  cardHeadTitle: { flex: 1, fontSize: 17, fontWeight: '800', color: colors.ink, textAlign: 'right' },
-  body: { fontSize: 15, lineHeight: 24, color: colors.muted, textAlign: 'right' },
-  muted: { fontSize: 12.5, color: colors.muted, textAlign: 'right', lineHeight: 19 },
-  warnText: { fontSize: 13, color: colors.warn, textAlign: 'right', fontWeight: '700' },
+  cardHeadTitle: { flex: 1, fontSize: 17, fontFamily: font.semibold, fontWeight: '800', color: colors.ink, textAlign: 'right' },
+  body: { fontSize: 15, fontFamily: font.semibold, lineHeight: 24, color: colors.muted, textAlign: 'right' },
+  muted: { fontSize: 12.5, fontFamily: font.semibold, color: colors.muted, textAlign: 'right', lineHeight: 19 },
+  warnText: { fontSize: 13, fontFamily: font.semibold, color: colors.warn, textAlign: 'right', fontWeight: '700' },
   row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, paddingVertical: 9,
     borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowTitle: { fontSize: 15.5, fontWeight: '700', color: colors.ink, textAlign: 'right' },
-  rowSub: { fontSize: 12.5, color: colors.muted, textAlign: 'right', marginTop: 2 },
-  rowRight: { fontSize: 19, fontWeight: '800', color: colors.greenDark, minWidth: 44, textAlign: 'center' },
+  rowTitle: { fontSize: 15.5, fontFamily: font.semibold, fontWeight: '700', color: colors.ink, textAlign: 'right' },
+  rowSub: { fontSize: 12.5, fontFamily: font.semibold, color: colors.muted, textAlign: 'right', marginTop: 2 },
+  rowRight: { fontSize: 19, fontFamily: font.semibold, fontWeight: '800', color: colors.greenDark, minWidth: 44, textAlign: 'center' },
   statsRow: { flexDirection: 'row-reverse', gap: 8 },
 });

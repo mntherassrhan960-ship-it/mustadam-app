@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Camera, ScanSearch } from 'lucide-react-native';
+import { cropImage } from '../cropImages';
 import { Badge, Btn, Card, Chips, FilterStep, IconBadge, Screen, SectionTitle } from './common';
 import { api } from '../services/api';
-import { colors, radius, shadowSm, space } from '../theme/colors';
+import { colors, font, radius, shadowSm, space } from '../theme/colors';
 
 const STEPS = [
   ['١', 'صوّر', 'ورقة أو ثمرة أو جذراً يملأ الإطار بإضاءة نهارية'],
@@ -37,6 +40,13 @@ export default function DiagnosisScreen() {
   };
   return (
     <Screen title="التشخيص بالصورة" subtitle="تصنيف صريح بالثقة، ولا مادة مكافحة دون تسجيل أردني موثق وفترة أمان">
+      <View style={s.banner}>
+        <Image source={cropImage(crop)} style={s.bannerImg} resizeMode="cover" />
+        <LinearGradient colors={['transparent','rgba(15,51,23,0.82)']} style={s.bannerShade} />
+        <View style={s.bannerBody}><ScanSearch size={26} color="#fff" />
+          <Text style={s.bannerTitle}>صوّر العرض عن قرب</Text>
+          <Text style={s.bannerSub}>تصنيف صريح بالثقة — ولا مادة مكافحة دون تسجيل موثق</Text></View>
+      </View>
       <View style={s.steps}>
         {STEPS.map(([n, t, b]) => (
           <View key={n} style={s.step}>
@@ -56,7 +66,7 @@ export default function DiagnosisScreen() {
           { key: 'traditional', label: 'تقليدي' }, { key: 'organic', label: 'عضوي' }]} />
       </FilterStep>
       <Pressable onPress={pick} style={({ pressed }) => [s.drop, pressed && { opacity: 0.9 }]}>
-        <IconBadge glyph="◎" size={58} bg={colors.sky} />
+        <IconBadge icon={Camera} size={58} bg={colors.sky} />
         <Text style={s.dropTitle}>{busy ? 'جارٍ الإرسال…' : 'اختيار صورة للتشخيص'}</Text>
         <Text style={s.dropSub}>صورة قريبة واضحة، بلا ظل قوي ولا اهتزاز</Text>
       </Pressable>
@@ -78,20 +88,26 @@ export default function DiagnosisScreen() {
   );
 }
 const s = StyleSheet.create({
+  banner: { height: 190, borderRadius: radius.lg + 4, overflow: 'hidden', backgroundColor: colors.greenDeep },
+  bannerImg: { width: '100%', height: '100%' },
+  bannerShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 130 },
+  bannerBody: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 18, gap: 4, alignItems: 'flex-end' },
+  bannerTitle: { fontSize: 23, color: '#fff', fontFamily: font.bold },
+  bannerSub: { fontSize: 13.5, color: '#eef6e9', fontFamily: font.semibold },
   steps: { flexDirection: 'row-reverse', gap: 10 },
   step: { flex: 1, backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1,
     borderRadius: radius.lg, padding: space.md, gap: 5, alignItems: 'flex-end', ...shadowSm },
   stepNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.green,
     alignItems: 'center', justifyContent: 'center' },
-  stepNumText: { color: '#fff', fontWeight: '800', fontSize: 15 },
-  stepTitle: { fontSize: 16, fontWeight: '800', color: colors.ink },
-  stepBody: { fontSize: 12.5, lineHeight: 19, color: colors.muted, textAlign: 'right' },
+  stepNumText: { color: '#fff', fontWeight: '800', fontSize: 15, fontFamily: font.semibold },
+  stepTitle: { fontSize: 16, fontFamily: font.semibold, fontWeight: '800', color: colors.ink },
+  stepBody: { fontSize: 12.5, fontFamily: font.semibold, lineHeight: 19, color: colors.muted, textAlign: 'right' },
   drop: { alignItems: 'center', gap: 8, paddingVertical: 30, paddingHorizontal: 18,
     backgroundColor: colors.cream, borderColor: colors.green, borderWidth: 1.5,
     borderStyle: 'dashed', borderRadius: radius.lg },
-  dropTitle: { fontSize: 18, fontWeight: '800', color: colors.greenDark },
-  dropSub: { fontSize: 13, color: colors.muted },
+  dropTitle: { fontSize: 18, fontFamily: font.semibold, fontWeight: '800', color: colors.greenDark },
+  dropSub: { fontSize: 13, fontFamily: font.semibold, color: colors.muted },
   badges: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 },
-  body: { fontSize: 15, lineHeight: 24, color: colors.muted, textAlign: 'right' },
-  warnText: { fontSize: 14, color: colors.warn, textAlign: 'right', fontWeight: '700', lineHeight: 22 },
+  body: { fontSize: 15, fontFamily: font.semibold, lineHeight: 24, color: colors.muted, textAlign: 'right' },
+  warnText: { fontSize: 14, fontFamily: font.semibold, color: colors.warn, textAlign: 'right', fontWeight: '700', lineHeight: 22 },
 });

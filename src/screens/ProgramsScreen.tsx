@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { cropImage } from '../cropImages';
 import { Badge, Btn, Card, Chips, Field, FilterStep, Loading, Screen, SectionTitle } from './common';
 import { api } from '../services/api';
-import { colors, radius, shadowSm, space } from '../theme/colors';
+import { colors, font, radius, shadowSm, space } from '../theme/colors';
 
 const tierAr: Record<string, string> = { candidate: 'مرشح اعتماد أول', priority: 'أولوية', developing: 'قيد التطوير' };
 const REGIONS = [['mafraq','المفرق'],['amman','عمّان'],['irbid','إربد'],['ghor','الأغوار الوسطى'],
@@ -66,9 +67,9 @@ export default function ProgramsScreen() {
               const key = c.id || c.nameAr; const on = crop === key;
               return (
                 <Pressable key={key} onPress={() => setCrop(key)}
-                  style={({ pressed }) => [s.cropCard, on && s.cropOn, pressed && { opacity: 0.9 }]}>
-                  <View style={[s.cropArt, { backgroundColor: cropBg(c) }]}>
-                    <Text style={s.cropGlyph}>{cropGlyph(c)}</Text>
+                  style={({ pressed }) => [s.cropCard, on && s.cropOn, pressed && { transform: [{ scale: 0.97 }] }]}>
+                  <View style={s.cropArt}>
+                    <Image source={cropImage(key)} style={s.cropImg} resizeMode="cover" />
                     {on && <View style={s.check}><Text style={s.checkText}>✓</Text></View>}
                   </View>
                   <Text style={[s.cropName, on && { color: colors.greenDark }]}>{c.nameAr}</Text>
@@ -132,21 +133,22 @@ export default function ProgramsScreen() {
   );
 }
 const s = StyleSheet.create({
-  body: { fontSize: 15, lineHeight: 24, color: colors.muted, textAlign: 'right' },
-  hint: { fontSize: 12.5, color: colors.faint, textAlign: 'right', lineHeight: 19 },
-  warnText: { fontSize: 13.5, color: colors.warn, textAlign: 'right', lineHeight: 21, fontWeight: '600' },
+  body: { fontSize: 15, fontFamily: font.semibold, lineHeight: 24, color: colors.muted, textAlign: 'right' },
+  hint: { fontSize: 12.5, fontFamily: font.semibold, color: colors.faint, textAlign: 'right', lineHeight: 19 },
+  warnText: { fontSize: 13.5, fontFamily: font.semibold, color: colors.warn, textAlign: 'right', lineHeight: 21, fontWeight: '600' },
   cropGrid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 10 },
   cropCard: { width: '31.5%', backgroundColor: colors.cream, borderColor: colors.border, borderWidth: 1,
     borderRadius: radius.md, padding: 8, gap: 6, alignItems: 'center', ...shadowSm },
   cropOn: { borderColor: colors.green, borderWidth: 2, backgroundColor: colors.greenSoft },
-  cropArt: { width: '100%', height: 58, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  cropGlyph: { fontSize: 30, color: colors.greenDark },
+  cropArt: { width: '100%', height: 78, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.greenSoft },
+  cropImg: { width: '100%', height: '100%' },
+  cropGlyph: { fontSize: 30, fontFamily: font.semibold, color: colors.greenDark },
   check: { position: 'absolute', top: 5, left: 5, width: 20, height: 20, borderRadius: 10,
     backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
-  checkText: { color: '#fff', fontSize: 12, fontWeight: '800' },
-  cropName: { fontSize: 14.5, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+  checkText: { color: '#fff', fontSize: 12, fontFamily: font.semibold, fontWeight: '800' },
+  cropName: { fontSize: 14.5, fontFamily: font.semibold, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   nutRow: { flexDirection: 'row-reverse', gap: 10, paddingVertical: 7,
     borderBottomWidth: 1, borderBottomColor: colors.border },
-  nutName: { width: 34, fontSize: 16, fontWeight: '800', color: colors.greenDark, textAlign: 'center' },
-  nutVal: { flex: 1, fontSize: 14.5, lineHeight: 22, color: colors.ink, textAlign: 'right' },
+  nutName: { width: 34, fontSize: 16, fontFamily: font.semibold, fontWeight: '800', color: colors.greenDark, textAlign: 'center' },
+  nutVal: { flex: 1, fontSize: 14.5, fontFamily: font.semibold, lineHeight: 22, color: colors.ink, textAlign: 'right' },
 });
