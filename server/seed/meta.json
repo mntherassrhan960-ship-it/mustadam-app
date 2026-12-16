@@ -1,0 +1,41 @@
+{
+ "exportedFrom": "تطبيق مستدام الحالي (slug lttbyq-lzr-y-lshml) عبر أفعاله القرائية المنشورة، 2026-12-16",
+ "referenceSummary": {
+  "crops": 51,
+  "nutrientNeeds": 153,
+  "needsDocumented": 15,
+  "growthStages": 185,
+  "stagesWithShares": 0,
+  "regions": 17,
+  "regionsDocumented": 15,
+  "varieties": 0,
+  "organicTypes": [
+   {
+    "typeKey": "sheep",
+    "nameAr": "سماد أغنام",
+    "hasComposition": true
+   },
+   {
+    "typeKey": "cattle",
+    "nameAr": "سماد أبقار",
+    "hasComposition": true
+   },
+   {
+    "typeKey": "poultry",
+    "nameAr": "سماد دواجن",
+    "hasComposition": true
+   },
+   {
+    "typeKey": "mixed",
+    "nameAr": "سماد مختلط",
+    "hasComposition": false
+   },
+   {
+    "typeKey": "compost",
+    "nameAr": "كمبوست ناضج",
+    "hasComposition": true
+   }
+  ]
+ },
+ "gaps": "قيم الاحتياجات الغذائية (153) ومراحل النمو (185) والآفات والمواد الفعالة غير متاحة عبر الأفعال القرائية المنشورة، فجداولها فارغة موسومة حتى تصدير موثق؛ تسجيلات المبيدات صفر؛ الاعتماد صفر معتمد و4 قيد المراجعة (زيتون المفرق)."
+}

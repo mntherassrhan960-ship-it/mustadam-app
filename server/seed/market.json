@@ -1,0 +1,137 @@
+{
+ "bulletinDate": "2026-12-15",
+ "market": "سوق الجملة المركزي — عمّان",
+ "prevDate": "2026-11-16",
+ "source": "جدول «كميات وأسعار المحاصيل الزراعية اليومية – سوق عمان المركزي» المنشور على صفحة فيسبوك وزارة الزراعة الأردنية، 2026-12-15 (قرش/كغ: أدنى/أكثر شيوعاً/أعلى)",
+ "sourceUrl": "https://www.facebook.com/minsitry.of.agriculture/posts/pfbid02MxrEpPupbqLaa7ntT7U8zyQ6tWkdQJbhDPGaCkLwArhgMFmg6wJbHaiDQWDeu1R7l",
+ "items": [
+  {
+   "item": "بندورة",
+   "min": 15,
+   "common": 25,
+   "max": 40,
+   "prevMin": 10,
+   "prevMax": 25
+  },
+  {
+   "item": "بندورة معلقة",
+   "min": 40,
+   "common": 45,
+   "max": 50,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "بصل",
+   "min": 25,
+   "common": 35,
+   "max": 50,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "خيار",
+   "min": 40,
+   "common": 50,
+   "max": 60,
+   "prevMin": 10,
+   "prevMax": 35
+  },
+  {
+   "item": "بطاطا",
+   "min": 30,
+   "common": 55,
+   "max": 65,
+   "prevMin": 30,
+   "prevMax": 70
+  },
+  {
+   "item": "كوسا",
+   "min": 100,
+   "common": 125,
+   "max": 150,
+   "prevMin": 70,
+   "prevMax": 125
+  },
+  {
+   "item": "باذنجان أسود عجمي",
+   "min": 15,
+   "common": 20,
+   "max": 30,
+   "prevMin": 20,
+   "prevMax": 40
+  },
+  {
+   "item": "باذنجان أسود كلاسيك",
+   "min": 35,
+   "common": 50,
+   "max": 60,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "باذنجان أسود رفيع",
+   "min": 30,
+   "common": 50,
+   "max": 75,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "زهرة",
+   "min": 10,
+   "common": 15,
+   "max": 25,
+   "prevMin": 12,
+   "prevMax": 40
+  },
+  {
+   "item": "ليمون محلي",
+   "min": 35,
+   "common": 50,
+   "max": 60,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "ثوم",
+   "min": 150,
+   "common": 200,
+   "max": 250,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "موز بلدي قطوف",
+   "min": 50,
+   "common": 65,
+   "max": 80,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "موز بلدي كرتون",
+   "min": 80,
+   "common": 90,
+   "max": 100,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "موز أجنبي",
+   "min": 115,
+   "common": null,
+   "max": 120,
+   "prevMin": null,
+   "prevMax": null
+  },
+  {
+   "item": "تفاح مستورد",
+   "min": 150,
+   "common": null,
+   "max": 200,
+   "prevMin": null,
+   "prevMax": null
+  }
+ ]
+}

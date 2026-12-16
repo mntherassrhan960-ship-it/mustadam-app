@@ -1,0 +1,359 @@
+[
+ {
+  "id": "olive",
+  "kind": "tree",
+  "nameAr": "الزيتون",
+  "rank": 1,
+  "tier": "candidate"
+ },
+ {
+  "id": "tomato",
+  "kind": "veg",
+  "nameAr": "البندورة",
+  "rank": 2,
+  "tier": "priority"
+ },
+ {
+  "id": "cucumber",
+  "kind": "veg",
+  "nameAr": "الخيار",
+  "rank": 3,
+  "tier": "priority"
+ },
+ {
+  "id": "potato",
+  "kind": "veg",
+  "nameAr": "البطاطا",
+  "rank": 4,
+  "tier": "priority"
+ },
+ {
+  "id": "onion",
+  "kind": "veg",
+  "nameAr": "البصل",
+  "rank": 5,
+  "tier": "priority"
+ },
+ {
+  "id": "pepper",
+  "kind": "veg",
+  "nameAr": "الفلفل الحلو والحار",
+  "rank": 6,
+  "tier": "priority"
+ },
+ {
+  "id": "citrus",
+  "kind": "tree",
+  "nameAr": "الحمضيات",
+  "rank": 7,
+  "tier": "priority"
+ },
+ {
+  "id": "grapes",
+  "kind": "tree",
+  "nameAr": "العنب",
+  "rank": 8,
+  "tier": "priority"
+ },
+ {
+  "id": "eggplant",
+  "kind": "veg",
+  "nameAr": "الباذنجان",
+  "rank": 9,
+  "tier": "priority"
+ },
+ {
+  "id": "watermelon",
+  "kind": "veg",
+  "nameAr": "البطيخ",
+  "rank": 10,
+  "tier": "priority"
+ },
+ {
+  "id": "datepalm",
+  "kind": "tree",
+  "nameAr": "نخيل التمر",
+  "rank": 11,
+  "tier": "priority"
+ },
+ {
+  "id": "apple",
+  "kind": "tree",
+  "nameAr": "التفاح",
+  "rank": 12,
+  "tier": "priority"
+ },
+ {
+  "id": "artichoke",
+  "kind": "veg",
+  "nameAr": "الأرضي شوكي (الخرشوف)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "avocado",
+  "kind": "tree",
+  "nameAr": "الأفوكادو",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "loquat",
+  "kind": "tree",
+  "nameAr": "الأكدنيا (الأسكدنيا)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "peas",
+  "kind": "veg",
+  "nameAr": "البازلاء",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "okra",
+  "kind": "veg",
+  "nameAr": "البامية",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "plum",
+  "kind": "tree",
+  "nameAr": "البرقوق (الخوخ)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "broccoli",
+  "kind": "veg",
+  "nameAr": "البروكلي",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "sweetpotato",
+  "kind": "veg",
+  "nameAr": "البطاطا الحلوة",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "parsley",
+  "kind": "veg",
+  "nameAr": "البقدونس",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "fig",
+  "kind": "tree",
+  "nameAr": "التين",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "garlic",
+  "kind": "veg",
+  "nameAr": "الثوم",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "arugula",
+  "kind": "veg",
+  "nameAr": "الجرجير",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "carrot",
+  "kind": "veg",
+  "nameAr": "الجزر",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "guava",
+  "kind": "tree",
+  "nameAr": "الجوافة",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "walnut",
+  "kind": "tree",
+  "nameAr": "الجوز",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "lettuce",
+  "kind": "veg",
+  "nameAr": "الخس",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "peach",
+  "kind": "tree",
+  "nameAr": "الدراق والنكتارين",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "sweetcorn",
+  "kind": "veg",
+  "nameAr": "الذرة الحلوة",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "pomegranate",
+  "kind": "tree",
+  "nameAr": "الرمان",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "cauliflower",
+  "kind": "veg",
+  "nameAr": "الزهرة (القرنبيط)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "spinach",
+  "kind": "veg",
+  "nameAr": "السبانخ",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "quince",
+  "kind": "tree",
+  "nameAr": "السفرجل",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "melon",
+  "kind": "veg",
+  "nameAr": "الشمام (البطيخ الأصفر)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "beetroot",
+  "kind": "veg",
+  "nameAr": "الشمندر (البنجر)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "beans",
+  "kind": "veg",
+  "nameAr": "الفاصولياء الخضراء",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "radish",
+  "kind": "veg",
+  "nameAr": "الفجل",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "pistachio",
+  "kind": "tree",
+  "nameAr": "الفستق الحلبي",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "faba",
+  "kind": "veg",
+  "nameAr": "الفول الأخضر",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "pumpkin",
+  "kind": "veg",
+  "nameAr": "القرع العسلي (اليقطين)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "persimmon",
+  "kind": "tree",
+  "nameAr": "الكاكي (الخرما)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "cherry",
+  "kind": "tree",
+  "nameAr": "الكرز",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "pear",
+  "kind": "tree",
+  "nameAr": "الكمثرى (الإجاص)",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "squash",
+  "kind": "veg",
+  "nameAr": "الكوسا",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "almond",
+  "kind": "tree",
+  "nameAr": "اللوز",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "mango",
+  "kind": "tree",
+  "nameAr": "المانجو",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "apricot",
+  "kind": "tree",
+  "nameAr": "المشمش",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "cabbage",
+  "kind": "veg",
+  "nameAr": "الملفوف",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "molokhia",
+  "kind": "veg",
+  "nameAr": "الملوخية",
+  "rank": 999,
+  "tier": "developing"
+ },
+ {
+  "id": "banana",
+  "kind": "tree",
+  "nameAr": "الموز",
+  "rank": 999,
+  "tier": "developing"
+ }
+]

@@ -9,16 +9,23 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:core": "node --experimental-strip-types src/core/selftest.ts"
+    "test:core": "node --experimental-strip-types src/core/selftest.ts",
+    "server": "node server/index.mjs",
+    "test:server": "node server/test.mjs",
+    "export:web": "expo export --platform web"
   },
   "dependencies": {
+    "@expo/metro-runtime": "~6.1.2",
+    "babel-preset-expo": "~54.0.10",
     "expo": "~54.0.0",
     "expo-router": "~6.0.0",
     "expo-status-bar": "~3.0.0",
     "react": "19.1.0",
+    "react-dom": "19.1.0",
     "react-native": "0.81.5",
     "react-native-safe-area-context": "~5.6.0",
-    "react-native-screens": "~4.16.0"
+    "react-native-screens": "~4.16.0",
+    "react-native-web": "^0.21.0"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",
