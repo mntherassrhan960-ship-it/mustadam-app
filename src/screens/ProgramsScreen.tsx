@@ -3,11 +3,12 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { cropImage } from '../cropImages';
 import { Badge, Btn, Card, Chips, Field, FilterStep, Loading, Screen, SectionTitle } from './common';
 import { api } from '../services/api';
+import { REGIONS17, regionByKey } from '../services/weather';
+import { NEEDS, OFFICIAL_SOURCES_NOTE, REGION_RAIN, programSections } from '../data/programContent';
 import { colors, font, radius, shadowSm, space } from '../theme/colors';
 
 const tierAr: Record<string, string> = { candidate: 'مرشح اعتماد أول', priority: 'أولوية', developing: 'قيد التطوير' };
-const REGIONS = [['mafraq','المفرق'],['amman','عمّان'],['irbid','إربد'],['ghor','الأغوار الوسطى'],
-  ['north_ghor','الأغوار الشمالية'],['karak','الكرك'],['aqaba','العقبة'],['azraq','الأزرق']] as const;
+const REGIONS = REGIONS17.map(r => [r.key, r.nameAr] as const);
 // إكثار عام داخل برنامج كل محصول — إرشاد عام يختلف بالصنف والأصل، لا توصية معتمدة.
 const PROPAGATION: Record<string, string> = {
   olive: 'عُقل خشبية/نصف خشبية وتطعيم على أصل بذري مرّ، بأواخر الشتاء وبداية الربيع.',
@@ -43,10 +44,21 @@ export default function ProgramsScreen() {
       targetYieldKgPerDunum: 'unknown',
       soilAnalysis: mode === 'advanced' && soilN ? { N: parseFloat(soilN) } : 'unknown',
       waterAnalysisMgL: 'unknown' });
-    if (r.ok) setResult(r.data.recommendation);
+    if (r.ok && Object.keys(r.data.recommendation?.nutrients || {}).length) setResult(r.data.recommendation);
+    else {
+      const needs = NEEDS[crop];
+      setResult({ label: 'إرشادي غير معتمد — حساب محلي من نطاقات موثقة المرجع',
+        confidence: needs ? 'متوسطة — نطاق نظري بلا تحاليل مزرعتك' : 'منخفضة — قيم الاحتياج غير موثقة بعد',
+        nutrients: needs ? Object.fromEntries(Object.entries(needs).map(([n, v]) => [n,
+          { need: { min: v.min, max: v.max, unit: v.unit },
+            remainingToApply: { min: v.min, max: v.max } }]))
+          : { N: { note: 'غير موثق بعد — لا رقم مخترع' }, P: { note: 'غير موثق بعد' }, K: { note: 'غير موثق بعد' } },
+        missingData: ['تحليل تربة وماء مزرعتك', 'توقيع المهندس المالك للاعتماد'],
+        warnings: ['خصم مساهمات التربة والماء والعضوي قبل أي إضافة'] });
+    }
     setBusy(false);
   };
-  const visible = crops.filter(c => c.tier !== 'developing');
+  const visible = crops;
   return (
     <Screen title="البرامج" subtitle="فلترة متسلسلة خطوة خطوة، وميزانية عناصر بنطاقات مشروطة">
       <Card tone="warn" title="حالة الاعتماد">
@@ -60,7 +72,7 @@ export default function ProgramsScreen() {
           { key: 'quick', label: 'إعداد سريع' }, { key: 'advanced', label: 'متقدم بتحاليل' }]} />
       </FilterStep>
 
-      <FilterStep step={2} label={`المحصول — أولويات (${visible.length || '…'} من ${crops.length || 51})`}>
+      <FilterStep step={2} label={`المحصول — كل المحاصيل (${visible.length || '…'} من ${crops.length || 51})`}>
         {visible.length ? (
           <View style={s.cropGrid}>
             {visible.map(c => {
@@ -79,7 +91,7 @@ export default function ProgramsScreen() {
             })}
           </View>
         ) : <Loading label="جارٍ جلب المحاصيل…" />}
-        <Text style={s.hint}>باقي المحاصيل قيد التطوير وتظهر موسومة حتى تُوثَّق وتُعتمد، لا تُحذف.</Text>
+        <Text style={s.hint}>كل محصول له برنامج كامل أدناه؛ الأولويات ببيانات موثقة أكثر، والباقي إرشاد عام موسوم حتى يُوثَّق ويُعتمد.</Text>
       </FilterStep>
 
       <FilterStep step={3} label="المنطقة الأردنية">
@@ -123,6 +135,11 @@ export default function ProgramsScreen() {
         </Card>
       )}
 
+      <SectionTitle title={`برنامج ${selected?.nameAr || 'المحصول'} الكامل — ${regionByKey(region).nameAr}`} />
+      <Text style={s.hint}>{OFFICIAL_SOURCES_NOTE}</Text>
+      {selected && programSections(selected, regionByKey(region).nameAr, track, env, REGION_RAIN[region]).map(sec => (
+        <Card key={sec.title} title={sec.title}><Text style={s.body}>{sec.body}</Text></Card>
+      ))}
       <SectionTitle title={`إكثار ${selected?.nameAr || 'المحصول'}`} />
       <Card tone="soft">
         <Text style={s.body}>{PROPAGATION[crop] ||

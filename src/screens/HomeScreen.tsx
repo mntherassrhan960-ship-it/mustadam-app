@@ -6,6 +6,7 @@ import { BellRing, CloudRain, CloudSun, Droplets, House, ScanSearch, Search, Shi
   Sprout, Store, Tractor, TriangleAlert, Wind } from 'lucide-react-native';
 import { Badge, Card, IconBadge, Reveal, SectionTitle } from './common';
 import { api, SNAPSHOT_NOTE } from '../services/api';
+import { REGIONS17, detectLocation, regionByKey } from '../services/weather';
 import { cropImage } from '../cropImages';
 import { colors, font, radius, shadow, shadowLg, shadowSm, space } from '../theme/colors';
 
@@ -28,6 +29,19 @@ const HINTS = ['ابحث عن محصول أو منطقة…', 'جرّب: زيت�
 export default function HomeScreen() {
   const router = useRouter(); const { width } = useWindowDimensions();
   const [market, setMarket] = useState<any>(null); const [weather, setWeather] = useState<any>(null);
+  const [region, setRegion] = useState('mafraq'); const [coords, setCoords] = useState<any>(null);
+  const [wErr, setWErr] = useState(''); const [wBusy, setWBusy] = useState(false);
+  const loadWeather = async (r: string, c?: any) => {
+    setWBusy(true); setWErr('');
+    const res = await api.weather(r, c || undefined);
+    if (res.ok && res.data.days?.length) setWeather(res.data);
+    else { setWeather(null); setWErr(res.ok ? (res.data.error || 'تعذر جلب الطقس الحي') : res.message); }
+    setWBusy(false);
+  };
+  const locate = async () => {
+    try { const c = await detectLocation(); setCoords(c); await loadWeather(region, c); }
+    catch (e: any) { setWErr(e.message); await loadWeather(region); }
+  };
   const [now, setNow] = useState(new Date()); const [hint, setHint] = useState(0);
   const [spot, setSpot] = useState(0); const spotRef = useRef<FlatList>(null);
   const ken = useRef(new Animated.Value(0)).current;
@@ -35,7 +49,7 @@ export default function HomeScreen() {
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     api.marketBulletin().then(r => r.ok && setMarket(r.data));
-    api.weather('mafraq').then(r => r.ok && setWeather(r.data));
+    locate();
     const clock = setInterval(() => setNow(new Date()), 1000);
     const hints = setInterval(() => setHint(h => (h + 1) % HINTS.length), 3400);
     Animated.loop(Animated.sequence([
@@ -86,7 +100,7 @@ export default function HomeScreen() {
             <Image source={require('../../assets/icon.png')} style={s.logo} />
             <View style={{ flex: 1 }}>
               <Text style={s.brand}>مستدام</Text>
-              <Text style={s.brandSub}>{date} • المفرق، الأردن</Text>
+              <Text style={s.brandSub}>{date} • {weather?.regionName || regionByKey(region).nameAr}، الأردن{weather?.located ? ' (موقعك)' : ''}</Text>
             </View>
             <Badge label="الأردن فقط" tone="gold" />
           </View>
@@ -102,14 +116,29 @@ export default function HomeScreen() {
             <Text style={s.searchText}>{HINTS[hint]}</Text>
           </Pressable>
           <View style={s.glassRow}>
-            {glass(CloudSun, today ? `${today.tempMinC}–${today.tempMaxC}°` : '…', 'حرارة اليوم')}
+            {glass(CloudSun, weather?.current ? `${weather.current.tempC}°` : today ? `${today.tempMinC}–${today.tempMaxC}°` : '…', 'حرارة الآن')}
+            {glass(Droplets, weather?.current ? `${weather.current.humidityPct}%` : '…', 'الرطوبة')}
             {glass(CloudRain, today?.rainProb != null ? `${today.rainProb}%` : today ? `${today.rainMm}مم` : '…', 'احتمال المطر', 'rgba(125,190,220,0.34)')}
-            {glass(Droplets, today?.et0Mm != null ? `${today.et0Mm}` : '…', 'ET0 مم')}
-            {glass(Wind, today ? `${today.windMaxKmh}` : '…', 'رياح كم/س')}
+            {glass(Wind, today?.et0Mm != null ? `${today.et0Mm}` : '…', 'ET0 مم/يوم')}
           </View>
+          <Text style={s.wSource}>{wBusy ? 'جارٍ جلب الطقس الحي لموقعك…'
+            : weather ? `${weather.source} • حُدّث ${new Date(weather.fetchedAt).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' })} • رياح ${weather.current?.windKmh ?? today?.windMaxKmh ?? '—'} كم/س`
+            : wErr || 'الطقس الحي غير متاح الآن'}</Text>
         </View>
       </View>
 
+      <View style={s.locBar}>
+        <Pressable onPress={locate} style={s.locBtn}><Text style={s.locBtnText}>📍 موقعي</Text></Pressable>
+        <Pressable onPress={() => loadWeather(region, coords)} style={s.locBtn}><Text style={s.locBtnText}>↻ تحديث الطقس</Text></Pressable>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+          {REGIONS17.map(r => (
+            <Pressable key={r.key} onPress={() => { setRegion(r.key); setCoords(null); loadWeather(r.key); }}
+              style={[s.locChip, region === r.key && !coords && s.locChipOn]}>
+              <Text style={region === r.key && !coords ? s.locChipTextOn : s.locChipText}>{r.nameAr}</Text>
+            </Pressable>))}
+        </ScrollView>
+      </View>
+      {!!wErr && !weather && <Text style={[s.warnText, { marginHorizontal: 16 }]}>{wErr} — اضغط تحديث الطقس أو اختر منطقتك.</Text>}
       <View style={{gap:14}}><Reveal>
       {market?.items?.length > 0 && (
         <View style={s.marketBar}>
@@ -166,7 +195,7 @@ export default function HomeScreen() {
       </View>
 
       {weather?.days?.length > 0 && (<>
-        <SectionTitle title="طقس المفرق — 7 أيام" action="كل المناطق" onAction={() => router.push('/more')} />
+        <SectionTitle title={`طقس ${weather?.regionName || regionByKey(region).nameAr} — 7 أيام`} action="كل المناطق" onAction={() => router.push('/more')} />
         <Card>
           <View style={s.week}>
             {weather.days.map((d: any) => {
@@ -246,5 +275,14 @@ const s = StyleSheet.create({
   dayMin: { fontSize: 12, color: colors.muted, fontFamily: font.semibold },
   dayName: { fontSize: 12, color: colors.ink, fontFamily: font.semibold },
   muted: { fontSize: 12.5, color: colors.muted, textAlign: 'right', lineHeight: 19, fontFamily: font.medium },
+  wSource: { fontSize: 11.5, color: '#e8f2e2', textAlign: 'right', fontFamily: font.semibold },
+  locBar: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6, marginHorizontal: 16 },
+  locBtn: { backgroundColor: colors.green, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 },
+  locBtnText: { color: '#fff', fontSize: 13, fontFamily: font.bold },
+  locChip: { borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 7,
+    paddingHorizontal: 11, backgroundColor: colors.cream },
+  locChipOn: { backgroundColor: colors.greenDark, borderColor: colors.greenDark },
+  locChipText: { fontSize: 13, color: colors.ink, fontFamily: font.semibold },
+  locChipTextOn: { fontSize: 13, color: '#fff', fontFamily: font.bold },
   note: { fontSize: 12, color: colors.faint, textAlign: 'center', lineHeight: 18, fontFamily: font.medium },
 });
