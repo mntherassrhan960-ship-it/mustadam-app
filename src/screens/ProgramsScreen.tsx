@@ -1,58 +1,152 @@
 import React, { useEffect, useState } from 'react';
-import { Btn, Card, Chips, Field, Screen } from './common';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Badge, Btn, Card, Chips, Field, FilterStep, Loading, Screen, SectionTitle } from './common';
 import { api } from '../services/api';
+import { colors, radius, shadowSm, space } from '../theme/colors';
+
 const tierAr: Record<string, string> = { candidate: 'مرشح اعتماد أول', priority: 'أولوية', developing: 'قيد التطوير' };
 const REGIONS = [['mafraq','المفرق'],['amman','عمّان'],['irbid','إربد'],['ghor','الأغوار الوسطى'],
   ['north_ghor','الأغوار الشمالية'],['karak','الكرك'],['aqaba','العقبة'],['azraq','الأزرق']] as const;
+// إكثار عام داخل برنامج كل محصول — إرشاد عام يختلف بالصنف والأصل، لا توصية معتمدة.
+const PROPAGATION: Record<string, string> = {
+  olive: 'عُقل خشبية/نصف خشبية وتطعيم على أصل بذري مرّ، بأواخر الشتاء وبداية الربيع.',
+  citrus: 'تطعيم على أصول مناسبة (نارنج/فولكامريانا) من مشتل موثوق، لا بذور للإنتاج.',
+  grapes: 'عُقل خشبية ساكنة تُزرع أواخر الشتاء، أو تطعيم على أصل مقاوم.',
+  datepalm: 'فسائل من الأم بعمر مناسب، لا بذور للحفاظ على الصنف.',
+  apple: 'تطعيم على أصل مقزّم أو نصف مقزّم حسب كثافة الزراعة.',
+  tomato: 'بذور ثم شتلات بصواني، تُنقل بعمر 4–5 أسابيع.',
+  cucumber: 'بذور مباشرة أو شتلات، بحرارة تربة دافئة.',
+  potato: 'درنات تقاوي معتمدة خالية من الأمراض، لا بذور حقيقية للإنتاج.',
+  onion: 'بذور لمشتل ثم شتل، أو فصوص/بصيلات حسب الموسم.',
+  pepper: 'بذور ثم شتلات، أبطأ نمواً من البندورة فتحتاج مشتلاً أبكر.',
+  eggplant: 'بذور ثم شتلات بعمر 6–8 أسابيع.',
+  watermelon: 'بذور أو شتلات مطعّمة على أصل قرعي لمقاومة ذبول التربة.',
+};
+const cropGlyph = (c: any) => c.kind === 'tree' ? '♣' : '✿';
+const cropBg = (c: any) => c.tier === 'candidate' ? '#f7ecd2' : c.kind === 'tree' ? colors.greenSoft : colors.sky;
+
 export default function ProgramsScreen() {
   const [crops, setCrops] = useState<any[]>([]);
   const [crop, setCrop] = useState('olive'); const [region, setRegion] = useState('mafraq');
   const [track, setTrack] = useState('traditional'); const [env, setEnv] = useState('irrigated');
   const [mode, setMode] = useState('quick'); const [area, setArea] = useState('10');
   const [age, setAge] = useState('unknown'); const [soilN, setSoilN] = useState('');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<any>(null); const [busy, setBusy] = useState(false);
   useEffect(() => { api.crops().then(r => r.ok && setCrops(r.data.crops)); }, []);
+  const selected = crops.find(c => (c.id || c.nameAr) === crop);
   const run = async () => {
-    const inputs: any = { crop, region, track, environment: env, mode,
+    setBusy(true);
+    const r = await api.recommendation({ crop, region, track, environment: env, mode,
       areaDunum: parseFloat(area) || undefined,
       treeAgeYears: age === 'unknown' ? 'unknown' : parseFloat(age),
       targetYieldKgPerDunum: 'unknown',
       soilAnalysis: mode === 'advanced' && soilN ? { N: parseFloat(soilN) } : 'unknown',
-      waterAnalysisMgL: 'unknown' };
-    const r = await api.recommendation(inputs);
+      waterAnalysisMgL: 'unknown' });
     if (r.ok) setResult(r.data.recommendation);
+    setBusy(false);
   };
-  const top = crops.filter(c => c.tier !== 'developing')
-    .map(c => `${c.nameAr} — ${tierAr[c.tier]}`).join('\n');
+  const visible = crops.filter(c => c.tier !== 'developing');
   return (
-    <Screen title="البرامج">
-      <Card title="الاعتماد" body="لا برنامج «معتمد» دون توقيع المهندس المالك؛ الاعتماد الآن صفر، وزيتون المفرق أول مرشح قيد المراجعة. الإكثار داخل برنامج كل محصول. الوحدات لتر/كغ/دونم والبيت 45×9م." />
-      <Chips value={mode} onChange={setMode} options={[
-        { key: 'quick', label: 'إعداد سريع' }, { key: 'advanced', label: 'متقدم بتحاليل' }]} />
-      <Chips value={crop} onChange={setCrop} options={crops.filter(c => c.tier !== 'developing')
-        .map(c => ({ key: c.id || c.nameAr, label: c.nameAr }))} />
-      <Chips value={region} onChange={setRegion}
-        options={REGIONS.map(([key, label]) => ({ key, label }))} />
-      <Chips value={track} onChange={setTrack} options={[
-        { key: 'traditional', label: 'تقليدي' }, { key: 'organic', label: 'عضوي' }]} />
-      <Chips value={env} onChange={setEnv} options={[
-        { key: 'irrigated', label: 'مروي' }, { key: 'rainfed', label: 'بعلي' },
-        { key: 'greenhouse', label: 'بيت بلاستيكي 45×9' }, { key: 'open', label: 'مكشوف' }]} />
-      <Field label="المساحة (دونم)" numeric value={area} onChange={setArea} />
-      <Chips value={age === 'unknown' ? 'unknown' : 'known'} onChange={k => setAge(k === 'unknown' ? 'unknown' : '10')}
-        options={[{ key: 'unknown', label: 'عمر الشجرة: لا أعرف' }, { key: 'known', label: 'أعرف العمر' }]} />
-      {age !== 'unknown' && <Field label="العمر (سنة)" numeric value={age} onChange={setAge} />}
-      {mode === 'advanced' && <Field label="نيتروجين التربة المتاح من التحليل (كغ/دونم) — فارغ = لا أعرف"
-        numeric value={soilN} onChange={setSoilN} />}
-      <Btn label="احسب ميزانية العناصر" onPress={run} />
-      {result && <Card title={result.label} body={
-        `الثقة: ${result.confidence}\n` +
-        Object.entries(result.nutrients || {}).map(([n, v]: any) =>
-          v.need ? `${n}: احتياج ${v.need.min}–${v.need.max} ${v.need.unit}، متبقٍ للإضافة ${v.remainingToApply.min}–${v.remainingToApply.max} كغ/دونم${v.excess ? ' — فائض، لا إضافة' : ''}`
-                 : `${n}: ${v.note}`).join('\n') +
-        (result.missingData?.length ? `\nبيانات ناقصة: ${result.missingData.join('، ')}` : '') +
-        (result.warnings?.length ? `\nتحذيرات: ${result.warnings.join('؛ ')}` : '')} />}
-      <Card title={`المحاصيل (${crops.length || 51}) — الأولويات`} body={top || 'جارٍ الجلب…'} />
+    <Screen title="البرامج" subtitle="فلترة متسلسلة خطوة خطوة، وميزانية عناصر بنطاقات مشروطة">
+      <Card tone="warn" title="حالة الاعتماد">
+        <Text style={s.body}>لا برنامج «معتمد» دون توقيع المهندس المالك؛ الاعتماد الآن صفر،
+          وزيتون المفرق أول مرشح قيد المراجعة. الوحدات لتر/كغ/دونم والبيت البلاستيكي 45×9م.</Text>
+        <Badge label="إرشادي غير معتمد" tone="warn" />
+      </Card>
+
+      <FilterStep step={1} label="نوع الإعداد">
+        <Chips value={mode} onChange={setMode} options={[
+          { key: 'quick', label: 'إعداد سريع' }, { key: 'advanced', label: 'متقدم بتحاليل' }]} />
+      </FilterStep>
+
+      <FilterStep step={2} label={`المحصول — أولويات (${visible.length || '…'} من ${crops.length || 51})`}>
+        {visible.length ? (
+          <View style={s.cropGrid}>
+            {visible.map(c => {
+              const key = c.id || c.nameAr; const on = crop === key;
+              return (
+                <Pressable key={key} onPress={() => setCrop(key)}
+                  style={({ pressed }) => [s.cropCard, on && s.cropOn, pressed && { opacity: 0.9 }]}>
+                  <View style={[s.cropArt, { backgroundColor: cropBg(c) }]}>
+                    <Text style={s.cropGlyph}>{cropGlyph(c)}</Text>
+                    {on && <View style={s.check}><Text style={s.checkText}>✓</Text></View>}
+                  </View>
+                  <Text style={[s.cropName, on && { color: colors.greenDark }]}>{c.nameAr}</Text>
+                  <Badge label={tierAr[c.tier] || c.tier} tone={c.tier === 'candidate' ? 'gold' : 'soft'} />
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : <Loading label="جارٍ جلب المحاصيل…" />}
+        <Text style={s.hint}>باقي المحاصيل قيد التطوير وتظهر موسومة حتى تُوثَّق وتُعتمد، لا تُحذف.</Text>
+      </FilterStep>
+
+      <FilterStep step={3} label="المنطقة الأردنية">
+        <Chips value={region} onChange={setRegion}
+          options={REGIONS.map(([key, label]) => ({ key, label }))} />
+      </FilterStep>
+      <FilterStep step={4} label="المسار والبيئة">
+        <Chips value={track} onChange={setTrack} options={[
+          { key: 'traditional', label: 'تقليدي' }, { key: 'organic', label: 'عضوي' }]} />
+        <Chips value={env} onChange={setEnv} options={[
+          { key: 'irrigated', label: 'مروي' }, { key: 'rainfed', label: 'بعلي' },
+          { key: 'greenhouse', label: 'بيت بلاستيكي 45×9' }, { key: 'open', label: 'مكشوف' }]} />
+      </FilterStep>
+      <FilterStep step={5} label="بيانات المزرعة">
+        <Field label="المساحة (دونم)" numeric value={area} onChange={setArea} />
+        <Chips value={age === 'unknown' ? 'unknown' : 'known'}
+          onChange={k => setAge(k === 'unknown' ? 'unknown' : '10')}
+          options={[{ key: 'unknown', label: 'عمر الشجرة: لا أعرف' }, { key: 'known', label: 'أعرف العمر' }]} />
+        {age !== 'unknown' && <Field label="العمر (سنة)" numeric value={age} onChange={setAge} />}
+        {mode === 'advanced' && <Field numeric value={soilN} onChange={setSoilN}
+          label="نيتروجين التربة المتاح من التحليل (كغ/دونم) — فارغ = لا أعرف" />}
+      </FilterStep>
+
+      <Btn label={busy ? 'جارٍ الحساب…' : 'احسب ميزانية العناصر'} onPress={run} />
+
+      {result && (
+        <Card title={result.label}>
+          <Badge label={`الثقة: ${result.confidence}`} tone="warn" />
+          {Object.entries(result.nutrients || {}).map(([n, v]: any) => (
+            <View key={n} style={s.nutRow}>
+              <Text style={s.nutName}>{n}</Text>
+              <Text style={s.nutVal}>{v.need
+                ? `احتياج ${v.need.min}–${v.need.max} ${v.need.unit}، متبقٍ للإضافة ${v.remainingToApply.min}–${v.remainingToApply.max} كغ/دونم${v.excess ? ' — فائض، لا إضافة' : ''}`
+                : v.note}</Text>
+            </View>
+          ))}
+          {!!result.missingData?.length &&
+            <Text style={s.warnText}>بيانات ناقصة: {result.missingData.join('، ')}</Text>}
+          {!!result.warnings?.length &&
+            <Text style={s.warnText}>تحذيرات: {result.warnings.join('؛ ')}</Text>}
+        </Card>
+      )}
+
+      <SectionTitle title={`إكثار ${selected?.nameAr || 'المحصول'}`} />
+      <Card tone="soft">
+        <Text style={s.body}>{PROPAGATION[crop] ||
+          'طريقة الإكثار تُوثَّق داخل برنامج هذا المحصول قبل الاعتماد، ولا تُخترع هنا.'}</Text>
+        <Text style={s.hint}>إرشاد عام يختلف بالصنف والأصل والمنطقة — لا يُذكر أي مشتل بالاسم.</Text>
+      </Card>
     </Screen>
   );
 }
+const s = StyleSheet.create({
+  body: { fontSize: 15, lineHeight: 24, color: colors.muted, textAlign: 'right' },
+  hint: { fontSize: 12.5, color: colors.faint, textAlign: 'right', lineHeight: 19 },
+  warnText: { fontSize: 13.5, color: colors.warn, textAlign: 'right', lineHeight: 21, fontWeight: '600' },
+  cropGrid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 10 },
+  cropCard: { width: '31.5%', backgroundColor: colors.cream, borderColor: colors.border, borderWidth: 1,
+    borderRadius: radius.md, padding: 8, gap: 6, alignItems: 'center', ...shadowSm },
+  cropOn: { borderColor: colors.green, borderWidth: 2, backgroundColor: colors.greenSoft },
+  cropArt: { width: '100%', height: 58, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  cropGlyph: { fontSize: 30, color: colors.greenDark },
+  check: { position: 'absolute', top: 5, left: 5, width: 20, height: 20, borderRadius: 10,
+    backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
+  checkText: { color: '#fff', fontSize: 12, fontWeight: '800' },
+  cropName: { fontSize: 14.5, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+  nutRow: { flexDirection: 'row-reverse', gap: 10, paddingVertical: 7,
+    borderBottomWidth: 1, borderBottomColor: colors.border },
+  nutName: { width: 34, fontSize: 16, fontWeight: '800', color: colors.greenDark, textAlign: 'center' },
+  nutVal: { flex: 1, fontSize: 14.5, lineHeight: 22, color: colors.ink, textAlign: 'right' },
+});

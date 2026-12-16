@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Btn, Card, Chips, Field, Screen } from './common';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Badge, Card, Chips, Empty, Field, IconBadge, Loading, Screen, Stat } from './common';
 import { api } from '../services/api';
+import { colors, radius, space } from '../theme/colors';
 
 // أقسام «المزيد» — مربوطة بالخادم أو لقطة موسومة؛ ما لا يعمل يُوسم لا يُزيَّن.
 export const SECTIONS = [
@@ -11,12 +13,26 @@ export const SECTIONS = [
   ['notifications', 'الإشعارات'],
 ] as const;
 
+function Row({ title, sub, right }: { title: string; sub?: string; right?: string }) {
+  return (
+    <View style={s.row}>
+      <View style={{ flex: 1 }}>
+        <Text style={s.rowTitle}>{title}</Text>
+        {!!sub && <Text style={s.rowSub}>{sub}</Text>}
+      </View>
+      {!!right && <Text style={s.rowRight}>{right}</Text>}
+    </View>
+  );
+}
+
 export default function SectionScreen({ id, back }: { id: string; back: () => void }) {
   const [data, setData] = useState<any>(null);
   const [region, setRegion] = useState('mafraq');
-  const [nums, setNums] = useState<Record<string, string>>({ et0: '', kc: '0.7', area: '10', eff: '90', emitters: '270', rate: '4' });
-  const title = SECTIONS.find(s => s[0] === id)?.[1] || id;
-  useEffect(() => { setData(null);
+  const [nums, setNums] = useState<Record<string, string>>(
+    { et0: '', kc: '0.7', area: '10', eff: '90', emitters: '270', rate: '4' });
+  const title = SECTIONS.find(x => x[0] === id)?.[1] || id;
+  useEffect(() => {
+    setData(null);
     const load: Record<string, () => Promise<any>> = {
       pest: () => api.pestControl('olive', ''), directory: () => api.directory(),
       donors: () => api.directory('donor'), market: () => api.marketBulletin(),
@@ -28,46 +44,160 @@ export default function SectionScreen({ id, back }: { id: string; back: () => vo
   const etc = (parseFloat(nums.et0) || 0) * (parseFloat(nums.kc) || 0);
   const vol = etc * (parseFloat(nums.area) || 0) * 1000 / ((parseFloat(nums.eff) || 100) / 100);
   const q = (parseFloat(nums.emitters) || 0) * (parseFloat(nums.rate) || 0);
+  const needsData = ['pest', 'directory', 'donors', 'market', 'weather', 'community', 'ads', 'library'].includes(id);
   return (
-    <Screen title={title}>
-      <Btn label="رجوع للمزيد" onPress={back} />
-      {id === 'pest' && <Card title="بوابة التسجيل" body={data?.blocked?.join('\n') ||
-        'لا مادة تُعرض كتوصية مؤكدة دون تسجيل أردني موثق وفترة أمان، حتى تصل ملصقات الشركات. الإدارة المتكاملة: رصد، مصائد، تقليم صحي، نظافة بستان.'} />}
-      {(id === 'directory' || id === 'donors') && <Card title={`${data?.entities?.length ?? '…'} جهة — غير مؤكدة مباشرة من المالك بعد`}
-        body={data?.entities?.map((e: any) => `${e.name} — ${e.city || ''} ${e.phone || ''}`).join('\n') || 'جارٍ الجلب…'} />}
-      {id === 'market' && <Card title={`نشرة ${data?.bulletin?.bulletin_date ?? '…'}`}
-        body={(data?.staleWarning ? data.staleWarning + '\n' : '') +
-          (data?.items?.map((i: any) => `${i.item}: ${i.min_piasters}–${i.max_piasters} قرش/كغ`).join('\n') || 'جارٍ الجلب…')} />}
-      {id === 'weather' && <>
-        <Chips value={region} onChange={setRegion} options={[
-          { key: 'mafraq', label: 'المفرق' }, { key: 'amman', label: 'عمّان' },
-          { key: 'irbid', label: 'إربد' }, { key: 'ghor', label: 'الأغوار الوسطى' },
-          { key: 'aqaba', label: 'العقبة' }, { key: 'azraq', label: 'الأزرق' }]} />
-        <Card title="طقس حي وET0" body={data?.days?.length
-          ? data.days.map((d: any) => `${d.date}: ${d.tempMinC}–${d.tempMaxC}°م، مطر ${d.rainMm}مم، رياح ${d.windMaxKmh}كم/س، ET0 ${d.et0Mm ?? 'غير متاح'}مم`).join('\n') +
-            `\nالمصدر: ${data.source}`
-          : (data?.source || 'جارٍ الجلب…')} />
-        {!!data?.alerts?.length && <Card title="تنبيهات" body={data.alerts.map((a: any) => `${a.title}: ${a.body}`).join('\n')} />}
-      </>}
-      {id === 'orchard' && <Card title="بستاني" body="سجّل بستانك (محصول، منطقة، مساحة بالدونم، صنف، تاريخ زراعة، تربة، نظام ري) وسجلات تقليم وتسميد ورش وحصاد. الحفظ على الخادم بعد تسجيل الدخول؛ في المعاينة بلا خادم لا يُحفظ شيء." />}
-      {id === 'irrigation' && <Card title="شبكات الري" body="تنقيط ورشاشات وري سطحي: مكونات (مضخة، فلاتر، خطوط رئيسية وفرعية، نقاطات)، تصميم قطاعات، وحساب تصرف القطاع Q = عدد النقاطات × تصرف النقاطة. جرّبها في الحاسبات." />}
-      {id === 'calculators' && <>
-        <Field label="ET0 (مم/يوم) من الطقس" numeric value={nums.et0} onChange={v => setNums({ ...nums, et0: v })} />
-        <Field label="Kc معامل المحصول" numeric value={nums.kc} onChange={v => setNums({ ...nums, kc: v })} />
-        <Field label="المساحة (دونم)" numeric value={nums.area} onChange={v => setNums({ ...nums, area: v })} />
-        <Field label="كفاءة الري %" numeric value={nums.eff} onChange={v => setNums({ ...nums, eff: v })} />
-        <Field label="عدد النقاطات بالقطاع" numeric value={nums.emitters} onChange={v => setNums({ ...nums, emitters: v })} />
-        <Field label="تصرف النقاطة (لتر/ساعة)" numeric value={nums.rate} onChange={v => setNums({ ...nums, rate: v })} />
-        <Card title="النتيجة" body={`ETc = ET0 × Kc = ${etc.toFixed(2)} مم/يوم\nحجم الري ≈ ${Math.round(vol).toLocaleString('ar')} لتر/يوم\nتصرف القطاع Q = ${q.toLocaleString('ar')} لتر/ساعة\nأرقام حسابية من مدخلاتك، تُضبط بالتربة والمرحلة وتحليل الماء.`} />
-      </>}
-      {id === 'ask' && <Card title="اسأل مهندس" body="اكتب سؤالك مع المحصول والمنطقة بعد تسجيل الدخول، ويجيب المهندس المالك. لا إجابة آلية مخترعة، ولا جرعة مبيد إلا من ملصق مسجل." />}
-      {id === 'community' && <Card title="المجتمع" body={data?.posts?.length
-        ? data.posts.map((p: any) => `${p.title}\n${p.body}`).join('\n—\n') : (data?.note || 'جارٍ الجلب…')} />}
-      {id === 'ads' && <Card title="الإعلانات" body={data?.ads?.length
-        ? data.ads.map((a: any) => `${a.title} — ${a.price_jd ?? ''} دينار\n${a.body}`).join('\n—\n') : (data?.note || 'جارٍ الجلب…')} />}
-      {id === 'library' && <Card title="المكتبة" body={data?.items?.length
-        ? data.items.map((i: any) => i.title).join('\n') : (data?.note || 'جارٍ الجلب…')} />}
-      {id === 'notifications' && <Card title="الإشعارات" body="صقيع وحر ورياح لمنطقتك وتغيّر أسعار أصناف السوق التي تختارها، بتشغيل/إيقاف لكل نوع من إعدادات الخادم بعد تسجيل الدخول. داخل التطبيق فقط حتى حسابات المطور والدفع الفعلي." />}
+    <Screen header={
+      <View style={s.topBar}>
+        <Pressable onPress={back} hitSlop={10} style={s.backBtn}>
+          <Text style={s.backText}>› المزيد</Text>
+        </Pressable>
+        <Text style={s.topTitle}>{title}</Text>
+        <View style={{ width: 74 }} />
+      </View>
+    }>
+      {needsData && !data && <Loading />}
+      {id === 'pest' && data && (
+        <Card tone="danger" title="بوابة التسجيل الموثق">
+          <Badge label="غير متحقق من التسجيل المحلي" tone="danger" />
+          <Text style={s.body}>{data?.blocked?.join('\n') ||
+            'لا مادة تُعرض كتوصية مؤكدة دون تسجيل أردني موثق وفترة أمان، حتى تصل ملصقات الشركات.'}</Text>
+          <Text style={s.body}>الإدارة المتكاملة الآن: رصد، مصائد، تقليم صحي، نظافة بستان، وحفظ الأعداء الحيوية.</Text>
+        </Card>
+      )}
+      {(id === 'directory' || id === 'donors') && data && (
+        <Card>
+          <View style={s.cardHead}>
+            <Text style={s.cardHeadTitle}>{data.entities?.length ?? 0} جهة</Text>
+            <Badge label="غير مؤكدة من المالك بعد" tone="warn" />
+          </View>
+          {data.entities?.length
+            ? data.entities.map((e: any, i: number) => (
+                <Row key={i} title={e.name} sub={[e.city, e.phone].filter(Boolean).join(' • ')} />))
+            : <Empty title="لا جهات بعد" body="تُضاف من بيانات منشورة مفحوصة فقط." />}
+        </Card>
+      )}
+      {id === 'market' && data && (
+        <Card>
+          <View style={s.cardHead}>
+            <Text style={s.cardHeadTitle}>نشرة {data.bulletin?.bulletin_date ?? '…'}</Text>
+            <Badge label="قرش/كغ" tone="gold" />
+          </View>
+          {!!data.staleWarning && <Text style={s.warnText}>{data.staleWarning}</Text>}
+          {data.items?.map((i: any) => (
+            <Row key={i.item} title={i.item}
+              sub={`أدنى ${i.min_piasters} — أعلى ${i.max_piasters}`}
+              right={`${i.common_piasters ?? '—'}`} />
+          ))}
+          <Text style={s.muted}>{data.bulletin?.source}</Text>
+        </Card>
+      )}
+      {id === 'weather' && (
+        <>
+          <Chips value={region} onChange={setRegion} options={[
+            { key: 'mafraq', label: 'المفرق' }, { key: 'amman', label: 'عمّان' },
+            { key: 'irbid', label: 'إربد' }, { key: 'ghor', label: 'الأغوار الوسطى' },
+            { key: 'aqaba', label: 'العقبة' }, { key: 'azraq', label: 'الأزرق' }]} />
+          {data?.days?.length ? (
+            <Card>
+              {data.days.map((d: any) => (
+                <Row key={d.date} title={d.date}
+                  sub={`مطر ${d.rainMm}مم • رياح ${d.windMaxKmh}كم/س • ET0 ${d.et0Mm ?? 'غير متاح'}مم`}
+                  right={`${d.tempMinC}–${d.tempMaxC}°`} />
+              ))}
+              <Text style={s.muted}>المصدر: {data.source}</Text>
+            </Card>
+          ) : data && <Empty title="الطقس الحي غير مربوط هنا" body={data.source} />}
+          {data?.alerts?.map((a: any, i: number) => (
+            <Card key={i} tone="warn" title={`⚠ ${a.title}`} body={a.body} />))}
+        </>
+      )}
+      {id === 'orchard' && (
+        <Card>
+          <View style={s.cardHead}><IconBadge glyph="⌂" />
+            <Text style={s.cardHeadTitle}>بستانك وسجلاته</Text></View>
+          <Text style={s.body}>سجّل بستانك: محصول، منطقة، مساحة بالدونم، صنف، تاريخ زراعة، تربة، نظام ري — وسجلات تقليم وتسميد ورش وحصاد لكل موسم.</Text>
+          <Badge label="الحفظ على الخادم بعد تسجيل الدخول" tone="warn" />
+        </Card>
+      )}
+      {id === 'irrigation' && (
+        <Card>
+          <View style={s.cardHead}><IconBadge glyph="≋" bg={colors.sky} />
+            <Text style={s.cardHeadTitle}>تنقيط ورشاشات وري سطحي</Text></View>
+          <Text style={s.body}>المكونات: مضخة، فلاتر، خطوط رئيسية وفرعية، نقاطات. التصميم بقطاعات متوازنة،
+            وتصرف القطاع Q = عدد النقاطات × تصرف النقاطة. جرّب الحساب في الحاسبات.</Text>
+        </Card>
+      )}
+      {id === 'calculators' && (
+        <>
+          <Card title="مدخلات الري">
+            <Field label="ET0 (مم/يوم) من الطقس" numeric value={nums.et0}
+              onChange={v => setNums({ ...nums, et0: v })} />
+            <Field label="Kc معامل المحصول" numeric value={nums.kc}
+              onChange={v => setNums({ ...nums, kc: v })} />
+            <Field label="المساحة (دونم)" numeric value={nums.area}
+              onChange={v => setNums({ ...nums, area: v })} />
+            <Field label="كفاءة الري %" numeric value={nums.eff}
+              onChange={v => setNums({ ...nums, eff: v })} />
+            <Field label="عدد النقاطات بالقطاع" numeric value={nums.emitters}
+              onChange={v => setNums({ ...nums, emitters: v })} />
+            <Field label="تصرف النقاطة (لتر/ساعة)" numeric value={nums.rate}
+              onChange={v => setNums({ ...nums, rate: v })} />
+          </Card>
+          <Card tone="soft" title="النتيجة">
+            <View style={s.statsRow}>
+              <Stat value={etc.toFixed(2)} label="ETc مم/يوم" />
+              <Stat value={Math.round(vol).toLocaleString('ar')} label="لتر/يوم" />
+              <Stat value={q.toLocaleString('ar')} label="Q لتر/ساعة" />
+            </View>
+            <Text style={s.muted}>ETc = ET0 × Kc. أرقام حسابية من مدخلاتك، تُضبط بالتربة والمرحلة وتحليل الماء.</Text>
+          </Card>
+        </>
+      )}
+      {id === 'ask' && (
+        <Card>
+          <View style={s.cardHead}><IconBadge glyph="؟" bg="#f7ecd2" />
+            <Text style={s.cardHeadTitle}>سؤالك للمهندس المالك</Text></View>
+          <Text style={s.body}>اكتب سؤالك مع المحصول والمنطقة بعد تسجيل الدخول، ويجيب المهندس بنفسه.
+            لا إجابة آلية مخترعة، ولا جرعة مبيد إلا من ملصق مسجل.</Text>
+        </Card>
+      )}
+      {id === 'community' && data && (data.posts?.length
+        ? data.posts.map((p: any, i: number) => <Card key={i} title={p.title} body={p.body} />)
+        : <Empty title="المجتمع فارغ بعد" body={data.note || 'يُملأ بمحتوى حقيقي عند الإطلاق على المتاجر.'} />)}
+      {id === 'ads' && data && (data.ads?.length
+        ? data.ads.map((a: any, i: number) => (
+            <Card key={i} title={a.title} body={`${a.price_jd ?? ''} دينار\n${a.body}`} />))
+        : <Empty title="لا إعلانات بعد" body={data.note || 'إعلانات حرة للجميع؛ تُملأ عند الإطلاق.'} />)}
+      {id === 'library' && data && (data.items?.length
+        ? <Card>{data.items.map((i: any, k: number) => <Row key={k} title={i.title} />)}</Card>
+        : <Empty title="المكتبة فارغة موسومة" body={data.note || 'حتى محتوى موثق المصدر.'} />)}
+      {id === 'notifications' && (
+        <Card>
+          <View style={s.cardHead}><IconBadge glyph="◔" bg={colors.warnBg} />
+            <Text style={s.cardHeadTitle}>تنبيهات تهمّك</Text></View>
+          <Text style={s.body}>صقيع وحر ورياح لمنطقتك، وتغيّر أسعار أصناف السوق التي تختارها،
+            بتشغيل/إيقاف لكل نوع من إعدادات الخادم بعد تسجيل الدخول.</Text>
+          <Badge label="داخل التطبيق فقط حتى حسابات المطور" tone="warn" />
+        </Card>
+      )}
     </Screen>
   );
 }
+const s = StyleSheet.create({
+  topBar: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+  backBtn: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1,
+    borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 14, width: 74, alignItems: 'center' },
+  backText: { color: colors.greenDark, fontWeight: '800', fontSize: 14 },
+  topTitle: { fontSize: 22, fontWeight: '800', color: colors.greenDark },
+  cardHead: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
+  cardHeadTitle: { flex: 1, fontSize: 17, fontWeight: '800', color: colors.ink, textAlign: 'right' },
+  body: { fontSize: 15, lineHeight: 24, color: colors.muted, textAlign: 'right' },
+  muted: { fontSize: 12.5, color: colors.muted, textAlign: 'right', lineHeight: 19 },
+  warnText: { fontSize: 13, color: colors.warn, textAlign: 'right', fontWeight: '700' },
+  row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, paddingVertical: 9,
+    borderBottomWidth: 1, borderBottomColor: colors.border },
+  rowTitle: { fontSize: 15.5, fontWeight: '700', color: colors.ink, textAlign: 'right' },
+  rowSub: { fontSize: 12.5, color: colors.muted, textAlign: 'right', marginTop: 2 },
+  rowRight: { fontSize: 19, fontWeight: '800', color: colors.greenDark, minWidth: 44, textAlign: 'center' },
+  statsRow: { flexDirection: 'row-reverse', gap: 8 },
+});

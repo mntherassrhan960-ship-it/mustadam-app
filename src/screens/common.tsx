@@ -1,50 +1,135 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors } from '../theme/colors';
-export function Screen({ title, children }: { title: string; children?: React.ReactNode }) {
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { colors, radius, shadow, shadowSm, space } from '../theme/colors';
+
+export function Screen({ title, subtitle, children, header }: {
+  title?: string; subtitle?: string; children?: React.ReactNode; header?: React.ReactNode;
+}) {
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>{title}</Text>
-      {children}
+    <ScrollView style={s.screen} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+      {header}
+      {!!title && <View style={s.head}><Text style={s.title}>{title}</Text>
+        {!!subtitle && <Text style={s.subtitle}>{subtitle}</Text>}</View>}
+      {children}<View style={{ height: 8 }} />
     </ScrollView>
   );
 }
-export function Card({ title, body }: { title: string; body: string }) {
-  return (<View style={styles.card}><Text style={styles.cardTitle}>{title}</Text><Text style={styles.cardBody}>{body}</Text></View>);
+export function Card({ title, body, children, tone }: {
+  title?: string; body?: string; children?: React.ReactNode; tone?: 'warn' | 'danger' | 'soft';
+}) {
+  return (<View style={[s.card, tone === 'warn' && s.cardWarn, tone === 'danger' && s.cardDanger, tone === 'soft' && s.cardSoft]}>
+    {!!title && <Text style={s.cardTitle}>{title}</Text>}
+    {!!body && <Text style={s.cardBody}>{body}</Text>}{children}</View>);
 }
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.beige },
-  content: { padding: 16, gap: 12 },
-  title: { fontSize: 26, fontWeight: '700', color: colors.greenDark, textAlign: 'right' },
-  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: 14 },
-  cardTitle: { fontSize: 17, fontWeight: '700', color: colors.ink, textAlign: 'right', marginBottom: 6 },
-  cardBody: { fontSize: 15, lineHeight: 23, color: colors.muted, textAlign: 'right' },
-
-  btn: { backgroundColor: colors.green, borderRadius: 10, padding: 12, alignItems: 'center' },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  chips: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: colors.card },
-  chipOn: { backgroundColor: colors.green },
-  chipText: { color: colors.ink }, chipTextOn: { color: '#fff', fontWeight: '700' },
-  fieldLabel: { textAlign: 'right', color: colors.muted, marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 10,
-    textAlign: 'right', backgroundColor: colors.card, color: colors.ink, marginBottom: 10 },
-});
-export function Btn({ label, onPress }: { label: string; onPress: () => void }) {
-  return (<Pressable onPress={onPress} style={styles.btn}>
-    <Text style={styles.btnText}>{label}</Text></Pressable>);
+export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (<View style={s.sectionRow}><Text style={s.sectionTitle}>{title}</Text>
+    {!!action && <Pressable onPress={onAction} hitSlop={8}><Text style={s.sectionAction}>{action} ‹</Text></Pressable>}</View>);
+}
+export function Badge({ label, tone = 'soft' }: { label: string; tone?: 'soft' | 'warn' | 'danger' | 'gold' | 'dark' }) {
+  return (<View style={[s.badge, tone === 'warn' && s.badgeWarn, tone === 'danger' && s.badgeDanger,
+    tone === 'gold' && s.badgeGold, tone === 'dark' && s.badgeDark]}>
+    <Text style={[s.badgeText, tone === 'dark' && { color: '#fff' }]}>{label}</Text></View>);
+}
+export function Btn({ label, onPress, variant = 'primary' }: {
+  label: string; onPress: () => void; variant?: 'primary' | 'ghost' | 'soft';
+}) {
+  return (<Pressable onPress={onPress} style={({ pressed }) => [s.btn,
+    variant === 'ghost' && s.btnGhost, variant === 'soft' && s.btnSoft, pressed && { opacity: 0.85 }]}>
+    <Text style={[s.btnText, variant !== 'primary' && s.btnTextAlt]}>{label}</Text></Pressable>);
 }
 export function Chips({ options, value, onChange }: {
-  options: { key: string; label: string }[]; value: string; onChange: (k: string) => void }) {
-  return (<View style={styles.chips}>{options.map(o => (
+  options: { key: string; label: string }[]; value: string; onChange: (k: string) => void;
+}) {
+  return (<View style={s.chips}>{options.map(o => (
     <Pressable key={o.key} onPress={() => onChange(o.key)}
-      style={[styles.chip, value === o.key && styles.chipOn]}>
-      <Text style={value === o.key ? styles.chipTextOn : styles.chipText}>{o.label}</Text>
-    </Pressable>))}</View>);
+      style={({ pressed }) => [s.chip, value === o.key && s.chipOn, pressed && { opacity: 0.85 }]}>
+      <Text style={value === o.key ? s.chipTextOn : s.chipText}>{o.label}</Text></Pressable>))}</View>);
 }
-export function Field({ label, value, onChange, numeric }: {
-  label: string; value: string; onChange: (v: string) => void; numeric?: boolean }) {
-  return (<View><Text style={styles.fieldLabel}>{label}</Text>
-    <TextInput value={value} onChangeText={onChange} keyboardType={numeric ? 'numeric' : 'default'}
-      style={styles.input} placeholderTextColor={colors.muted} /></View>);
+export function FilterStep({ step, label, children }: { step: number; label: string; children: React.ReactNode }) {
+  return (<View style={s.stepCard}><View style={s.stepHead}>
+    <View style={s.stepNum}><Text style={s.stepNumText}>{step}</Text></View>
+    <Text style={s.stepLabel}>{label}</Text><Text style={s.stepArrow}>‹</Text></View>{children}</View>);
 }
+export function Field({ label, value, onChange, numeric, placeholder }: {
+  label: string; value: string; onChange: (v: string) => void; numeric?: boolean; placeholder?: string;
+}) {
+  return (<View><Text style={s.fieldLabel}>{label}</Text>
+    <TextInput value={value} onChangeText={onChange} placeholder={placeholder}
+      keyboardType={numeric ? 'numeric' : 'default'} style={s.input} placeholderTextColor={colors.faint} /></View>);
+}
+export function Loading({ label = 'جارٍ الجلب…' }: { label?: string }) {
+  return (<View style={s.stateBox}><ActivityIndicator color={colors.green} />
+    <Text style={s.stateText}>{label}</Text></View>);
+}
+export function Empty({ title, body }: { title: string; body?: string }) {
+  return (<View style={s.stateBox}><View style={s.emptyMark}><Text style={s.emptyMarkText}>◌</Text></View>
+    <Text style={s.stateTitle}>{title}</Text>{!!body && <Text style={s.stateText}>{body}</Text>}</View>);
+}
+export function Stat({ value, label }: { value: string; label: string }) {
+  return (<View style={s.stat}><Text style={s.statValue}>{value}</Text>
+    <Text style={s.statLabel}>{label}</Text></View>);
+}
+export function IconBadge({ glyph, bg = colors.greenSoft, fg = colors.greenDark, size = 46 }: {
+  glyph: string; bg?: string; fg?: string; size?: number;
+}) {
+  return (<View style={[s.iconBadge, { backgroundColor: bg, width: size, height: size, borderRadius: size / 3 }]}>
+    <Text style={{ color: fg, fontSize: size * 0.46, fontWeight: '700' }}>{glyph}</Text></View>);
+}
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.beige },
+  content: { padding: space.lg, gap: space.md, paddingBottom: space.xl },
+  head: { gap: 3, marginTop: 2 },
+  title: { fontSize: 28, fontWeight: '800', color: colors.greenDark, textAlign: 'right' },
+  subtitle: { fontSize: 14.5, color: colors.muted, textAlign: 'right', lineHeight: 21 },
+  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1,
+    borderRadius: radius.lg, padding: space.lg, gap: 6, ...shadowSm },
+  cardWarn: { backgroundColor: colors.warnBg, borderColor: '#ecd9ae' },
+  cardDanger: { backgroundColor: colors.dangerBg, borderColor: '#efc4bd' },
+  cardSoft: { backgroundColor: colors.greenSoft, borderColor: '#cfe3cb' },
+  cardTitle: { fontSize: 17, fontWeight: '800', color: colors.ink, textAlign: 'right' },
+  cardBody: { fontSize: 15, lineHeight: 24, color: colors.muted, textAlign: 'right' },
+  sectionRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm },
+  sectionTitle: { fontSize: 19, fontWeight: '800', color: colors.greenDark, textAlign: 'right' },
+  sectionAction: { fontSize: 14, fontWeight: '700', color: colors.green },
+  badge: { alignSelf: 'flex-end', backgroundColor: colors.greenSoft, borderRadius: radius.pill,
+    paddingVertical: 3, paddingHorizontal: 10 },
+  badgeWarn: { backgroundColor: colors.warnBg }, badgeDanger: { backgroundColor: colors.dangerBg },
+  badgeGold: { backgroundColor: '#f7ecd2' }, badgeDark: { backgroundColor: colors.greenDark },
+  badgeText: { fontSize: 12.5, fontWeight: '700', color: colors.greenDark },
+  btn: { backgroundColor: colors.green, borderRadius: radius.md, paddingVertical: 14,
+    paddingHorizontal: 16, alignItems: 'center', ...shadow },
+  btnGhost: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.green, shadowOpacity: 0, elevation: 0 },
+  btnSoft: { backgroundColor: colors.greenSoft, shadowOpacity: 0, elevation: 0 },
+  btnText: { color: '#fff', fontWeight: '800', fontSize: 16 },
+  btnTextAlt: { color: colors.greenDark },
+  chips: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 },
+  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill,
+    paddingVertical: 8, paddingHorizontal: 14, backgroundColor: colors.cream },
+  chipOn: { backgroundColor: colors.green, borderColor: colors.green, ...shadowSm },
+  chipText: { color: colors.ink, fontSize: 14.5, fontWeight: '600' },
+  chipTextOn: { color: '#fff', fontWeight: '800', fontSize: 14.5 },
+  stepCard: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1,
+    borderRadius: radius.lg, padding: space.md, gap: space.sm, ...shadowSm },
+  stepHead: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
+  stepNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.green,
+    alignItems: 'center', justifyContent: 'center' },
+  stepNumText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+  stepLabel: { flex: 1, fontSize: 15.5, fontWeight: '800', color: colors.ink, textAlign: 'right' },
+  stepArrow: { fontSize: 18, color: colors.faint, fontWeight: '700' },
+  fieldLabel: { textAlign: 'right', color: colors.muted, marginBottom: 5, fontSize: 14, fontWeight: '600' },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: 12,
+    textAlign: 'right', backgroundColor: colors.cream, color: colors.ink, fontSize: 16 },
+  stateBox: { alignItems: 'center', gap: 8, paddingVertical: 26, paddingHorizontal: 18,
+    backgroundColor: colors.cream, borderColor: colors.border, borderWidth: 1,
+    borderStyle: 'dashed', borderRadius: radius.lg },
+  stateTitle: { fontSize: 16, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+  stateText: { fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 21 },
+  emptyMark: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.sand,
+    alignItems: 'center', justifyContent: 'center' },
+  emptyMarkText: { fontSize: 26, color: colors.muted },
+  stat: { flex: 1, alignItems: 'center', gap: 2, backgroundColor: colors.cream,
+    borderRadius: radius.md, paddingVertical: 10, borderWidth: 1, borderColor: colors.border },
+  statValue: { fontSize: 18, fontWeight: '800', color: colors.greenDark },
+  statLabel: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+  iconBadge: { alignItems: 'center', justifyContent: 'center' },
+});
