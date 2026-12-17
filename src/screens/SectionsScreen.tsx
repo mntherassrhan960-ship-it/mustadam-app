@@ -5,6 +5,7 @@ import { BellRing, House, MessageCircleQuestion, Waves } from 'lucide-react-nati
 import { cropImage } from '../cropImages';
 import { Badge, Card, Chips, Empty, Field, IconBadge, Loading, Screen, Stat } from './common';
 import { api } from '../services/api';
+import CompanyScreen, { CompanyBenefits, ListingForm } from './CompanyScreen';
 import { colors, font, radius, space } from '../theme/colors';
 
 // أقسام «المزيد» — مربوطة بالخادم أو لقطة موسومة؛ ما لا يعمل يُوسم لا يُزيَّن.
@@ -31,6 +32,8 @@ function Row({ title, sub, right }: { title: string; sub?: string; right?: strin
 export default function SectionScreen({ id, back }: { id: string; back: () => void }) {
   const [data, setData] = useState<any>(null);
   const [region, setRegion] = useState('mafraq');
+  const [companyId, setCompanyId] = useState<number | null>(null);
+  const [showListing, setShowListing] = useState(false);
   const [nums, setNums] = useState<Record<string, string>>(
     { et0: '', kc: '0.7', area: '10', eff: '90', emitters: '270', rate: '4' });
   const title = SECTIONS.find(x => x[0] === id)?.[1] || id;
@@ -72,17 +75,27 @@ export default function SectionScreen({ id, back }: { id: string; back: () => vo
           <Text style={s.body}>الإدارة المتكاملة الآن: رصد، مصائد، تقليم صحي، نظافة بستان، وحفظ الأعداء الحيوية.</Text>
         </Card>
       )}
-      {(id === 'directory' || id === 'donors') && data && (
+      {(id === 'directory' || id === 'donors') && companyId != null && (
+        <CompanyScreen entityId={companyId} back={() => setCompanyId(null)} />)}
+      {(id === 'directory' || id === 'donors') && data && companyId == null && (
+        <>
         <Card>
           <View style={s.cardHead}>
             <Text style={s.cardHeadTitle}>{data.entities?.length ?? 0} جهة</Text>
             <Badge label="غير مؤكدة من المالك بعد" tone="warn" />
           </View>
+          <Text style={s.muted}>اضغط أي جهة لصفحتها: بياناتها المنشورة، منتجاتها الموثقة، وطلب شراء أو عرض سعر من داخل التطبيق.</Text>
           {data.entities?.length
             ? data.entities.map((e: any, i: number) => (
-                <Row key={i} title={e.name} sub={[e.city, e.phone].filter(Boolean).join(' • ')} />))
+                <Pressable key={e.id ?? i} onPress={() => e.id && setCompanyId(e.id)}
+                  style={({ pressed }) => pressed && { opacity: 0.7 }}>
+                  <Row title={e.name} sub={[e.city, e.phone].filter(Boolean).join(' • ')} right="‹" />
+                </Pressable>))
             : <Empty title="لا جهات بعد" body="تُضاف من بيانات منشورة مفحوصة فقط." />}
         </Card>
+        {id === 'directory' && <CompanyBenefits onList={() => setShowListing(!showListing)} />}
+        {id === 'directory' && showListing && <ListingForm />}
+        </>
       )}
       {id === 'market' && data && (
         <Card>

@@ -79,6 +79,33 @@ CREATE TABLE IF NOT EXISTS ask_engineer(id INTEGER PRIMARY KEY AUTOINCREMENT, us
   question TEXT NOT NULL, crop_id TEXT, region_key TEXT, status TEXT NOT NULL DEFAULT 'open',
   answer TEXT, answered_by TEXT, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS library_items(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, source TEXT);
+-- منتجات الشركات: لا تُعرض للشراء إلا موثقة المصدر؛ والمبيد فوق ذلك يحتاج قيد
+-- تسجيل أردنياً موثقاً من ملصق حالي (بوابة المكافحة في server/index.mjs).
+-- الجدول يبدأ فارغاً: لا منتجات أو أسعار مخترعة حتى بروشورات/ملصقات الشركات.
+CREATE TABLE IF NOT EXISTS company_products(id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity_id INTEGER NOT NULL REFERENCES directory_entities(id), name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'supply' CHECK(kind IN ('fertilizer','pesticide','supply','seed','equipment','other')),
+  unit TEXT, price_jd REAL, price_source TEXT, source_url TEXT, documented INTEGER NOT NULL DEFAULT 0,
+  pesticide_registration_id INTEGER REFERENCES pesticide_registrations(id),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','published','suspended')),
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+-- طلبات شراء/عروض أسعار من داخل التطبيق: تُحفظ وتُجهَّز قناة إرسالها
+-- (بريد/واتساب الشركة من بيانات منشورة)؛ لا دفع إلكتروني مربوط بعد، والشركة
+-- تؤكد التوفر والسعر والتوصيل والدفع بقنواتها. لا يُدّعى إرسال لم يحدث.
+CREATE TABLE IF NOT EXISTS purchase_orders(id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id), entity_id INTEGER NOT NULL REFERENCES directory_entities(id),
+  kind TEXT NOT NULL DEFAULT 'quote' CHECK(kind IN ('purchase','quote')),
+  items_json TEXT NOT NULL, customer_name TEXT NOT NULL, customer_phone TEXT NOT NULL,
+  region TEXT, address TEXT, note TEXT,
+  channel TEXT NOT NULL DEFAULT 'awaiting_channel' CHECK(channel IN ('email','whatsapp','awaiting_channel')),
+  status TEXT NOT NULL DEFAULT 'prepared' CHECK(status IN ('prepared','awaiting_channel','sent_by_user','confirmed_by_company','cancelled')),
+  message_text TEXT, created_at TEXT NOT NULL);
+-- طلب إدراج شركة: بانتظار مراجعة المهندس المالك وتوقيعه؛ لا إدراج تلقائي.
+CREATE TABLE IF NOT EXISTS company_listing_requests(id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_name TEXT NOT NULL, activity TEXT, region TEXT, email TEXT, phone TEXT, whatsapp TEXT,
+  contact_person TEXT, note TEXT,
+  status TEXT NOT NULL DEFAULT 'pending_owner_review' CHECK(status IN ('pending_owner_review','approved','rejected')),
+  reviewed_by TEXT, reviewed_at TEXT, created_at TEXT NOT NULL);
 `);
 
 const seed = (f) => JSON.parse(readFileSync(join(here, 'seed', f), 'utf8'));

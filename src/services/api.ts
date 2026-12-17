@@ -39,8 +39,11 @@ export const api = {
       missingData: ['قيم الاحتياجات الموثقة غير منقولة بعد', 'الخادم غير مربوط في المعاينة'],
       confidence: 'منخفضة — معاينة بلا خادم' } })),
   diagnose: (b: any) => post<any>('/diagnoses', b, () => ({ status: 'vision_not_connected',
-    category: 'unknown', confidence: null, nextSteps: offlineNote + '؛ التحليل البصري غير مربوط بعد',
-    pesticide: 'لا مادة مسماة — بوابة التسجيل الموثق' })),
+    category: 'unknown', categoryAr: 'غير معروف', confidence: null, confidenceLabel: null,
+    visibleSigns: [], differential: [], needsMoreInfo: false, requestedInfo: [],
+    variety: b?.variety || null, visionConnected: false,
+    nextSteps: offlineNote + '؛ التحليل البصري غير مربوط بعد (لا خادم/مفتاح رؤية) — لا نتيجة مخترعة',
+    pesticide: 'لا مادة مسماة — بوابة التسجيل الموثق، وملصق المنتج الأردني هو الحاكم' })),
   weather: async (region: string, coords?: { lat: number; lon: number }): Promise<ServiceResult<any>> => {
     try {
       const data = await fetchLiveWeather(coords
@@ -58,5 +61,29 @@ export const api = {
   ads: () => get<any>('/ads', () => ({ ads: [], note: 'إعلانات حرة؛ تُملأ عند الإطلاق' })),
   library: () => get<any>('/library', () => ({ items: [], note: 'المكتبة فارغة موسومة حتى محتوى موثق المصدر' })),
   notifications: () => get<any>('/notifications', () => ({ notifications: [] })),
+  company: (id: number) => get<any>(`/directory/${id}`, () => {
+    const e: any = SNAPSHOT.directory.find((x: any) => x.id === id);
+    return { entity: e || null, products: [],
+      productsNote: 'لا منتجات موثقة بعد — تُضاف من بروشورات الشركة وملصقاتها الحالية وأسعارها الموثقة المصدر، والمبيد بقيد تسجيل أردني موثق.',
+      confirmation: e?.verified ? 'مؤكدة من المالك' : 'بيانات منشورة، غير مؤكدة مباشرة من المالك بعد',
+      payment: 'لا دفع إلكتروني مربوط بعد: الشركة تؤكد التوفر والسعر والتوصيل والدفع بقنواتها (عند الاستلام/تحويل).' }; }),
+  companyBenefits: () => get<any>('/companies/benefits', () => ({ benefits: COMPANY_BENEFITS, limits: COMPANY_LIMITS })),
+  // طلب شراء/عرض سعر: بلا خادم لا يُحفظ ولا يُدّعى إرساله؛ يُجهَّز نصه فقط.
+  order: (b: any) => post<any>('/orders', b, () => ({ status: 'not_saved_offline',
+    note: offlineNote + ' — الطلب غير محفوظ وغير مرسل في المعاينة؛ اتصل بالشركة مباشرة أو أعد المحاولة عند ربط الخادم.',
+    payment: 'لا دفع إلكتروني مربوط بعد: الشركة تؤكد التوفر والسعر والتوصيل والدفع بقنواتها (عند الاستلام/تحويل).' })),
+  listingRequest: (b: any) => post<any>('/company-listing-requests', b, () => ({
+    status: 'not_saved_offline',
+    note: offlineNote + ' — طلب الإدراج غير محفوظ في المعاينة؛ يُحفظ بانتظار مراجعة المالك عند ربط الخادم.' })),
 };
+export const COMPANY_BENEFITS = [
+  'صفحة شركة داخل «مستدام» تصل للمزارع وقت الحاجة: عند برنامج المحصول والتشخيص والمكافحة، لا إعلاناً عابراً.',
+  'منتجات موثقة بالملصق الأردني الحالي ورقم التسجيل وفترة الأمان تبني ثقة المزارع وتقلل أسئلة ما قبل الشراء.',
+  'طلبات شراء وعروض أسعار من داخل التطبيق تصل مجهزة إلى بريد الشركة أو واتساب مسؤولها، باسم العميل وهاتفه ومنطقته.',
+  'تحديث الأسعار والتوفر عبر مسؤول تواصل واحد، فلا سعر قديم يحرج الشركة أمام العميل.',
+  'إدراج أساسي مجاني بمرحلة الإطلاق مقابل بيانات موثقة (بروشور وملصق وجهين وأسعار) — لا رسوم إدراج الآن.'];
+export const COMPANY_LIMITS = [
+  'لا دفع إلكتروني مربوط بعد: الشركة تؤكد التوفر والسعر والتوصيل والدفع بقنواتها (عند الاستلام/تحويل).',
+  'لا منتج مبيد يُعرض للشراء كتوصية قبل قيد تسجيل أردني موثق من ملصق حالي.',
+  'الإدراج والمنتجات بمراجعة المهندس المالك وتوقيعه، لا نشر تلقائي.'];
 export const SNAPSHOT_NOTE = SNAPSHOT.note;
